@@ -38,6 +38,14 @@
       body.append(tr);
     }
     find('realtime-status').hidden = true;
+    const verify = await fetch('./s1/cloud-verification.json');
+    if (verify.ok) {
+      const cloud = await verify.json();
+      const jobs = cloud.cases.reduce((n, c) => n + c.remote_jobs, 0);
+      if (cloud.all_identical) {
+        find('s1-cloud').textContent = `Execution check: ${cloud.cases.length} held-out cases re-run on BlueQubit's CPU simulator (${jobs} jobs, $${Number(cloud.budget.actual_usd).toFixed(2)}) reproduced every local failure count in every round.`;
+      }
+    }
   } catch (error) {
     find('realtime-status').textContent = 'The S1 summary could not load. The study and raw results remain available below.';
     console.error('S1 data failed validation.');

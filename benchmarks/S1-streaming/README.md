@@ -98,11 +98,31 @@ decoder weights (Spitz et al., Adv. Quantum Technol. 1, 1800012, 2018). This stu
 contributes a bounded syndrome-only implementation and its pre-registered
 evaluation in this simulator, not new principles.
 
+## Cloud execution cross-check: bit-identical
+
+As declared in the [cloud addendum](CLOUD-ADDENDUM.md) before any cloud job, two
+held-out cases were re-executed with BlueQubit's CPU simulator computing every
+coherent gate layer. Noise, syndromes, decoding and control stayed local.
+
+| Case | Cloud jobs | Methods with identical counts in every round | Calibration / tracker difference |
+|---|---:|---:|---:|
+| `heldout_drift-2001` (P1) | 566 | 11 of 11 | 0.0 rad / 0.0 rad |
+| `heldout_noisy-2101` (P2) | 338 | 11 of 11 | 0.0 rad / 0.0 rad |
+
+Every logical-failure count matched the local run in all 60 rounds: the Fourier
+calibrations, the streaming tracker's control trajectory and the learned decoder
+weights. This verifies execution, not physics: the cloud computes the same ideal
+gates. All 1,019 admitted jobs were quoted and charged USD 0. That includes 115
+jobs from a first attempt that was stopped and restarted for running too slowly.
+One of those was never settled; its quote was USD 0. Details and job IDs:
+[cloud-verification.json](cloud-verification.json).
+
 ## Evidence and reproduction
 
 - [Frozen protocol](PROTOCOL.md) and [machine-readable protocol](protocol.json)
 - [Summary with every contrast and paired difference](summary.json)
 - [All 80 raw cases](results.json.gz), a gzip-compressed JSON array
+- [Cloud execution cross-check](cloud-verification.json)
 - [SHA-256 manifest](manifest.json)
 
 ```bash

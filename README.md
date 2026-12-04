@@ -38,6 +38,9 @@ when syndrome measurement is noiseless. The d=3 surface code with ZZ crosstalk
 improves very little. These are lockstep-ensemble local simulations, not
 hardware-timed results.
 
+Two held-out cases re-executed on BlueQubit's CPU simulator (904 jobs, USD 0)
+reproduced every local failure count in every round, bit for bit.
+
 [S1 study and raw evidence](benchmarks/S1-streaming/README.md) ·
 [Frozen protocol](benchmarks/S1-streaming/PROTOCOL.md)
 

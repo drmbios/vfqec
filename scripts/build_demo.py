@@ -12,7 +12,17 @@ BENCHMARK = ROOT / "benchmarks" / "E1-bluequbit"
 OUT = ROOT / "build" / "pages"
 # Real-time QEC studies: (benchmark folder, site folder, files to publish).
 STUDIES = (
-    ("S1-streaming", "s1", ("summary.json", "protocol.json", "comparison.png", "results.json.gz")),
+    (
+        "S1-streaming",
+        "s1",
+        (
+            "summary.json",
+            "protocol.json",
+            "comparison.png",
+            "results.json.gz",
+            "cloud-verification.json",
+        ),
+    ),
     ("H1-hardware", "h1", ("summary.json", "protocol.json", "raw-counts.json.gz")),
 )
 
