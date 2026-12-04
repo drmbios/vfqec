@@ -192,3 +192,25 @@ class QuantumBudgetClient:
         }
         json.dumps(result, allow_nan=False)
         return result
+
+
+def reconcile_uncertain(guard: QuantumBudgetClient, label: str, job_id: str, run_status: str):
+    """Record what the provider reports for a submission the guard marked uncertain.
+
+    Only a submission that never ran (insufficient funds or job limit) may be closed
+    at USD 0. The campaign stays frozen; the reason records the reconciled outcome.
+    """
+    if run_status not in STOP_STATES:
+        raise CampaignBudgetError("Only refused submissions can be reconciled at zero cost")
+    with guard._transaction() as db:
+        row = db.execute("SELECT * FROM jobs WHERE label=?", (label,)).fetchone()
+        if row is None or row["status"] != "uncertain":
+            raise CampaignBudgetError("No uncertain submission with that label")
+        db.execute(
+            "UPDATE jobs SET job_id=?,status='settled',actual_usd='0',run_status=? WHERE label=?",
+            (job_id, run_status, label),
+        )
+        db.execute(
+            "UPDATE campaign SET halted_reason=? WHERE id=1",
+            (f"{STOP_STATES[run_status]} (ambiguous submission reconciled with provider)",),
+        )

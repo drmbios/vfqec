@@ -123,13 +123,20 @@ def jobs(protocol: dict, theta: list[float] | None = None) -> list[tuple[str, ob
 
 
 def bit_table(counts: dict, width: int, shots: int) -> np.ndarray:
-    """Expand provider counts into one row of measured bits per shot (bit k = qubit k)."""
+    """Expand provider counts into one row of measured bits per shot (column k = qubit k).
+
+    BlueQubit's quantum device returns keys with qubit 0 as the leftmost character,
+    the reverse of Qiskit's little-endian convention. This was verified on hardware
+    data: a large rotation on qubit 0 yields ``10010`` (qubit 0 and its check ancilla).
+    """
     total = sum(counts.values())
     scale = shots / total if total and abs(total - 1) < 1e-6 else 1
     rows = []
     for key, value in counts.items():
-        bits = [int(b) for b in key.replace(" ", "")[::-1][:width]]
-        rows.extend([bits] * int(round(value * scale)))
+        key = key.replace(" ", "")
+        if len(key) != width:
+            raise ValueError("Provider bitstring width differs from the circuit")
+        rows.extend([[int(b) for b in key]] * int(round(value * scale)))
     return np.array(rows, dtype=np.uint8).reshape(-1, width)
 
 
@@ -361,6 +368,50 @@ def run(root: Path, timeout: float, client=None) -> dict:
     summary["budget"] = guard.summary()
     summary["jobs"] = {
         label: {k: v for k, v in entry.items() if k != "bits"} for label, entry in records.items()
+    }
+    (root / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False))
+    return summary
+
+
+def analyze_records(protocol: dict, records: dict, executed_theta: list[float]) -> dict:
+    """Rebuild every table from stored provider counts; no submission, no budget."""
+    widths = {label: circuit.num_qubits for label, circuit in jobs(protocol, [0.0] * 3)}
+    records = {label: dict(entry) for label, entry in records.items()}
+    for label, entry in records.items():
+        if entry.get("counts") is not None:
+            entry["bits"] = bit_table(entry["counts"], widths[label], protocol["shots_per_job"])
+    costs = {label: syndrome_cost(records[label]["bits"]) for label, _ in jobs(protocol)}
+    theta, fits = fit_controls(costs, protocol)
+    calibration = {
+        "theta_refit_correct_parsing": theta,
+        "theta_executed_in_calibrated_evaluation": executed_theta,
+        "fits": fits,
+        "costs": costs,
+    }
+    return analyze(protocol, records, calibration)
+
+
+def reanalyze(root: Path, executed_theta: list[float]) -> dict:
+    """Re-run the analysis from ``records.json`` and attach the persistent budget ledger.
+
+    ``executed_theta`` is the compensation the ``calibrated`` evaluation actually ran
+    with. In this campaign it came from the first, misparsed calibration fit.
+    """
+    from vfqec.backends.qpu_budget import QuantumBudgetClient
+
+    protocol = json.loads((root / "protocol.json").read_text())
+    if protocol != make_protocol():
+        raise ValueError("Stored protocol differs from this code's frozen protocol")
+    records = json.loads((root / "records.json").read_text())
+    summary = analyze_records(protocol, records, executed_theta)
+    budget = protocol["budget"]
+    guard = QuantumBudgetClient(
+        None, root / "qpu-budget.sqlite3", cap_usd=budget["cap_usd"], max_jobs=budget["max_jobs"]
+    )
+    summary["budget"] = guard.summary()
+    summary["jobs"] = {
+        label: {k: v for k, v in entry.items() if k not in ("bits", "counts")}
+        for label, entry in records.items()
     }
     (root / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False))
     return summary

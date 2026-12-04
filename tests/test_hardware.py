@@ -41,6 +41,8 @@ class FakeQPU:
             self.jobs[job_id] = SimpleNamespace(run_status="NOT_ENOUGH_FUNDS", counts=None)
         else:
             counts = self.simulator.run(circuit, shots=shots).result().get_counts()
+            # The provider returns qubit 0 leftmost, the reverse of Qiskit's keys.
+            counts = {k.replace(" ", "")[::-1]: v for k, v in counts.items()}
             self.jobs[job_id] = SimpleNamespace(run_status="COMPLETED", counts=counts)
         return SimpleNamespace(job_id=job_id, run_status="QUEUED")
 
@@ -64,10 +66,12 @@ def _root(tmp_path):
     return tmp_path
 
 
-def test_bit_table_orders_qiskit_bits_by_qubit():
-    table = bit_table({"0 01": 2, "100": 1}, 3, 3)
+def test_bit_table_reads_provider_keys_with_qubit_zero_leftmost():
+    table = bit_table({"10 0": 2, "001": 1}, 3, 3)
     assert table.tolist() == [[1, 0, 0], [1, 0, 0], [0, 0, 1]]
     assert bit_table({"001": 0.5, "000": 0.5}, 3, 4).shape == (4, 3)
+    with pytest.raises(ValueError):
+        bit_table({"0001": 1}, 3, 1)
 
 
 def test_fit_recovers_minimum_of_a_sinusoidal_cost():
@@ -124,3 +128,41 @@ def test_guard_refuses_over_cap_and_duplicate_labels(tmp_path):
         guard.submit("b", circuit, 10)
     with pytest.raises(CampaignBudgetError):
         QuantumBudgetClient(FakeQPU(), tmp_path / "c.sqlite3", cap_usd="30", max_jobs=5)
+
+
+def test_published_hardware_counts_reproduce_summary():
+    import gzip
+    from pathlib import Path
+
+    from vfqec.hardware_study import analyze_records
+
+    root = Path(__file__).resolve().parents[1] / "benchmarks" / "H1-hardware"
+    published = json.loads((root / "summary.json").read_text())
+    with gzip.open(root / "raw-counts.json.gz") as handle:
+        records = json.load(handle)
+    summary = analyze_records(make_protocol(), records, [0.372, -0.305, -0.7])
+    assert summary["calibration"]["theta_refit_correct_parsing"] == pytest.approx(
+        published["calibration"]["theta_refit_correct_parsing"]
+    )
+    for setting, values in published["settings"].items():
+        for name, decoder in values["decoders"].items():
+            assert summary["settings"][setting]["decoders"][name]["failures"] == decoder["failures"]
+    assert published["budget"]["actual_usd"] == "9.36"
+
+
+def test_reconcile_only_closes_refused_uncertain_jobs(tmp_path):
+    from vfqec.backends.qpu_budget import reconcile_uncertain
+
+    class Ambiguous(FakeQPU):
+        def run(self, *args, **kwargs):
+            raise TimeoutError("lost response")
+
+    guard = QuantumBudgetClient(Ambiguous(), tmp_path / "b.sqlite3", cap_usd="5", max_jobs=5)
+    with pytest.raises(CampaignBudgetError, match="uncertain"):
+        guard.submit("x", memory_circuit([0, 0, 0], [0, 0, 0], 1), 10)
+    assert guard.halted() == "ambiguous_submission"
+    with pytest.raises(CampaignBudgetError):
+        reconcile_uncertain(guard, "x", "id-1", "COMPLETED")
+    reconcile_uncertain(guard, "x", "id-1", "NOT_ENOUGH_FUNDS")
+    assert guard.halted().startswith("insufficient_funds")
+    assert guard.summary()["actual_usd"] == "0"

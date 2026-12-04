@@ -383,6 +383,7 @@ def main() -> None:
     parser.add_argument("stage", choices=["protocol", *STAGES, "cloud", "report"])
     parser.add_argument("--root", type=Path, default=Path("results/S1-campaign"))
     parser.add_argument("--group", help="Run only this group within the stage")
+    parser.add_argument("--case", help="Run only this case id (cloud stage)")
     args = parser.parse_args()
     root = args.root
     root.mkdir(parents=True, exist_ok=True)
@@ -424,7 +425,7 @@ def main() -> None:
     directory.mkdir(exist_ok=True)
     for case in protocol["cases"]:
         if cloud_client is not None:
-            if case["id"] not in CLOUD_CASES:
+            if case["id"] not in CLOUD_CASES or (args.case and case["id"] != args.case):
                 continue
         elif case["group"] not in STAGES[args.stage]:
             continue

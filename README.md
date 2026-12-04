@@ -49,6 +49,18 @@ python -m vfqec.streaming_study extensions
 python -m vfqec.streaming_study report
 ```
 
+### First real-hardware run (H1, partial)
+
+A 3-qubit repetition memory ran on BlueQubit's `quantum` device: 13 jobs, USD 9.36,
+stopped when the account balance ran out. Calibration recovered an injected field
+from hardware syndromes alone: (0.37, −0.33, 0.24) rad learned, versus
+(0.45, −0.35, 0.40) rad true. Learned spacetime decoding beat majority voting in
+two of four settings (15.6% → 8.3%, 28.0% → 18.8%), made no difference in one, and
+was worse in one. A bit-order parsing bug meant the executed `calibrated` run used
+a wrong compensation. It was found, fixed, regression-tested and is fully
+disclosed; the corrected compensation was not run before funds ran out.
+[H1 report and raw counts](benchmarks/H1-hardware/README.md)
+
 ## October 2026 research extension
 
 The new **validation-gated Fourier controller** used **60,000 simulated calibration
