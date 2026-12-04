@@ -9,6 +9,46 @@ This is a phenomenological simulation, not a claim of a new fault-tolerant thres
 hardware performance. It includes real numerical results, an API/worker/dashboard stack,
 and explicit execution provenance. No API key is needed for local experiments.
 
+## December 2026: real-time tracking and learned spacetime decoding (S1)
+
+Two additions let the memory correct itself while it runs, still from syndromes only:
+
+- **Streaming tracking** (`optimizers/streaming.py`). A Kalman filter learns the
+  drifting field from the live memory's own syndrome rates. It uses two small,
+  opposite dither groups and a modeled feedback latency, and spends no dedicated
+  probe shots after the initial calibration.
+- **Learned spacetime decoding** (`decoders/spacetime.py`). The memory keeps a
+  Pauli frame, and its full syndrome history is matched across rounds with edge
+  weights learned from detection-event correlations. These include extra edges for
+  correlated errors.
+
+In a protocol frozen before the held-out runs (80 cases, all retained), all three
+primary contrasts were supported at the familywise level:
+
+| Held-out panel | Result |
+|---|---|
+| Drift, q=0 (16 cases) | streaming 0.15% vs periodic recalibration 0.65% final logical error (−77%, 16/16) |
+| Static, q=0.02 (16 cases) | learned spacetime 1.60% vs spatial 8.59% (−81%); vs uniform-weight spacetime −57% |
+| Drift + q=0.01 (12 cases) | streaming + learned decoding 2.61% vs periodic 5.75% (−55%, 12/12) |
+
+Negative results are reported with equal weight. Without drift, the dither makes
+streaming slightly worse than calibrating once (+21%, noninferior at 0.1 pp). A
+10-round feedback latency erases the benefit. Spacetime decoding does not help
+when syndrome measurement is noiseless. The d=3 surface code with ZZ crosstalk
+improves very little. These are lockstep-ensemble local simulations, not
+hardware-timed results.
+
+[S1 study and raw evidence](benchmarks/S1-streaming/README.md) ·
+[Frozen protocol](benchmarks/S1-streaming/PROTOCOL.md)
+
+```bash
+python -m vfqec.streaming_study protocol
+python -m vfqec.streaming_study development
+python -m vfqec.streaming_study heldout
+python -m vfqec.streaming_study extensions
+python -m vfqec.streaming_study report
+```
+
 ## October 2026 research extension
 
 The new **validation-gated Fourier controller** used **60,000 simulated calibration

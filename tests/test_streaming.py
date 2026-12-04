@@ -188,3 +188,25 @@ def test_run_case_smoke(tmp_path, monkeypatch):
     assert result["probe_shots"]["periodic"] > result["probe_shots"]["calibrated"]
     assert result["trackers"]["streaming"]["dedicated_probe_shots"] == 0
     assert all(len(m["errors"]) == 4 for m in result["methods"].values())
+
+
+def test_analysis_runs_on_published_campaign_and_rejects_gaps():
+    import gzip
+    from pathlib import Path
+
+    from vfqec.streaming_analysis import analyze
+
+    root = Path(__file__).resolve().parents[1] / "benchmarks" / "S1-streaming"
+    protocol = json.loads((root / "protocol.json").read_text())
+    with gzip.open(root / "results.json.gz") as handle:
+        results = json.load(handle)
+    summary = analyze(results, protocol)
+    published = json.loads((root / "summary.json").read_text())
+    assert summary["primary"] == published["primary"]
+    assert [c["id"] for c in summary["primary"]] == ["P1", "P2", "P3"]
+    with pytest.raises(ValueError, match="Incomplete"):
+        analyze(results[1:], protocol)
+    tampered = json.loads(json.dumps(results[0]))
+    tampered["case"]["seed"] += 1
+    with pytest.raises(ValueError):
+        analyze([tampered, *results[1:]], protocol)
