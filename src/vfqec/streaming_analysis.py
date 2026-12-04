@@ -288,3 +288,45 @@ def write_report(results: list[dict], protocol: dict, out: Path) -> dict:
     (out / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False))
     _figure(summary, out / "comparison.png")
     return summary
+
+
+def compare_cloud(local: dict, cloud: dict) -> dict:
+    """Execution check: a cloud reproduction against its local case (never inference)."""
+    if local["case"] != cloud["case"] or local["protocol_sha256"] != cloud["protocol_sha256"]:
+        raise ValueError("Cloud and local results describe different cases")
+    methods = {}
+    for name, values in local["methods"].items():
+        remote = cloud["methods"][name]["errors"]
+        methods[name] = {
+            "local_final": values["errors"][-1],
+            "cloud_final": remote[-1],
+            "rounds_with_different_counts": int(
+                sum(a != b for a, b in zip(values["errors"], remote, strict=True))
+            ),
+        }
+    calibration = max(
+        abs(a - b)
+        for x, y in zip(local["calibrations"], cloud["calibrations"], strict=True)
+        for a, b in zip(x["theta"], y["theta"], strict=True)
+    )
+    tracking = {
+        name: float(
+            np.max(
+                np.abs(np.array(tracker["centres"]) - np.array(cloud["trackers"][name]["centres"]))
+            )
+        )
+        for name, tracker in local["trackers"].items()
+    }
+    jobs = cloud.get("remote_jobs", [])
+    return {
+        "case": local["case"]["id"],
+        "cloud_backend": cloud["backend"],
+        "remote_jobs": len(jobs),
+        "recorded_cost_usd": float(sum(float(j.get("cost") or 0) for j in jobs)),
+        "methods": methods,
+        "identical_final_counts": all(
+            m["local_final"] == m["cloud_final"] for m in methods.values()
+        ),
+        "max_calibration_difference_rad": float(calibration),
+        "max_tracker_centre_difference_rad": tracking,
+    }
