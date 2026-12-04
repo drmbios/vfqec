@@ -1,0 +1,3947 @@
+{
+  "name": "S1 streaming field tracking and learned spacetime decoding",
+  "date": "2026-12-04",
+  "version": 1,
+  "primary": [
+    {
+      "id": "P1",
+      "group": "heldout_drift",
+      "candidate": "streaming",
+      "reference": "periodic",
+      "question": "Does live tracking beat periodic probe recalibration under drift?"
+    },
+    {
+      "id": "P2",
+      "group": "heldout_noisy",
+      "candidate": "calibrated_learned",
+      "reference": "calibrated",
+      "question": "Does learned spacetime decoding beat spatial decoding with q>0?"
+    },
+    {
+      "id": "P3",
+      "group": "heldout_drift_noisy",
+      "candidate": "streaming_learned",
+      "reference": "periodic",
+      "question": "Does the combination beat periodic recalibration + spatial decoding?"
+    }
+  ],
+  "secondary": [
+    {
+      "id": "S1",
+      "group": "heldout_noisy",
+      "candidate": "calibrated_learned",
+      "reference": "calibrated_spacetime"
+    },
+    {
+      "id": "S2",
+      "group": "heldout_drift_noisy",
+      "candidate": "streaming_learned",
+      "reference": "streaming"
+    },
+    {
+      "id": "S3",
+      "group": "heldout_drift_noisy",
+      "candidate": "streaming_learned",
+      "reference": "calibrated_learned"
+    },
+    {
+      "id": "S4",
+      "group": "static_control",
+      "candidate": "streaming",
+      "reference": "calibrated",
+      "noninferiority_margin_absolute": 0.001
+    }
+  ],
+  "endpoint": "observed logical failure fraction after the final round",
+  "familywise_alpha": 0.05,
+  "primary_interval": "Bonferroni two-sided 1 - 0.05/3 case bootstrap interval",
+  "bootstrap_seed": 20261204,
+  "bootstrap_replicates": 10000,
+  "development_tuning": {
+    "cases": [
+      "development-101",
+      "development-102",
+      "development-103",
+      "development-104"
+    ],
+    "criterion": "total final failures of streaming and streaming_learned",
+    "grid": {
+      "dither": [
+        0.02,
+        0.03,
+        0.04,
+        0.07
+      ],
+      "process": [
+        0.01,
+        0.02,
+        0.04,
+        0.06
+      ]
+    },
+    "initial_untuned": {
+      "dither": 0.05,
+      "process": 0.005
+    },
+    "selected": {
+      "dither": 0.04,
+      "process": 0.04
+    },
+    "note": "Development used true fields only as a tracking diagnostic."
+  },
+  "fourier": {
+    "passes": 4,
+    "surface_passes": 1,
+    "probe_radius": 0.7
+  },
+  "cases": [
+    {
+      "id": "development-101",
+      "group": "development",
+      "seed": 101,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.008867277313097444,
+          0.29343273098397127,
+          0.1645840713499589
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 101,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "development-102",
+      "group": "development",
+      "seed": 102,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.2418937928440002,
+          -0.21805840930793105,
+          0.004653203078052226
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 102,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "development-103",
+      "group": "development",
+      "seed": 103,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          0.27474817197024226,
+          0.06732617104222355,
+          -0.16510981313932413
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 103,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "development-104",
+      "group": "development",
+      "seed": 104,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          0.06961733398966286,
+          0.33460696900574904,
+          -0.15560705965526103
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 104,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2001",
+      "group": "heldout_drift",
+      "seed": 2001,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.05888340041847573,
+          0.19691149174935874,
+          -0.25725508562327315
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2001,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2002",
+      "group": "heldout_drift",
+      "seed": 2002,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.12175791407379497,
+          0.15760063986270012,
+          -0.21178506509718786
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2002,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2003",
+      "group": "heldout_drift",
+      "seed": 2003,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.17531199623731913,
+          -0.08916158709354616,
+          -0.2550365792099616
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2003,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2004",
+      "group": "heldout_drift",
+      "seed": 2004,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.12005636748941129,
+          -0.030356720429827677,
+          0.27098954260591523
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2004,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2005",
+      "group": "heldout_drift",
+      "seed": 2005,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.03566220863060904,
+          -0.264013397728423,
+          0.2772736658295323
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2005,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2006",
+      "group": "heldout_drift",
+      "seed": 2006,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.16700959898426682,
+          -0.3100609234488916,
+          -0.09838721280692503
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2006,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2007",
+      "group": "heldout_drift",
+      "seed": 2007,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.05352084627908421,
+          0.18362533392194502,
+          0.06027642973293512
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2007,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2008",
+      "group": "heldout_drift",
+      "seed": 2008,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.281032785490754,
+          0.1895726701024083,
+          0.004479169613813727
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2008,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2009",
+      "group": "heldout_drift",
+      "seed": 2009,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.14277448922658886,
+          0.07438972517401671,
+          -0.1206020840954056
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2009,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2010",
+      "group": "heldout_drift",
+      "seed": 2010,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.23426256087159925,
+          -0.18813766103592747,
+          0.33839107009512825
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2010,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2011",
+      "group": "heldout_drift",
+      "seed": 2011,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.29856050609125073,
+          -0.2413307394765709,
+          -0.06332056104308048
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2011,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2012",
+      "group": "heldout_drift",
+      "seed": 2012,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.08822273489726473,
+          0.3497381859110511,
+          -0.07212928403542196
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2012,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2013",
+      "group": "heldout_drift",
+      "seed": 2013,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.2527599097219497,
+          0.31991872962044643,
+          -0.14415486603036248
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2013,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2014",
+      "group": "heldout_drift",
+      "seed": 2014,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.17089879209723985,
+          -0.2824873640662086,
+          0.19922767802424501
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2014,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2015",
+      "group": "heldout_drift",
+      "seed": 2015,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.14654598370230665,
+          -0.2703648089280337,
+          0.25048029116778925
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2015,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift-2016",
+      "group": "heldout_drift",
+      "seed": 2016,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.012779415338651234,
+          0.2835603802733626,
+          0.04103775249920799
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2016,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2101",
+      "group": "heldout_noisy",
+      "seed": 2101,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          -0.2898835524852517,
+          -0.1396251366837548,
+          0.00384490417280714
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2101,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2102",
+      "group": "heldout_noisy",
+      "seed": 2102,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          0.0047481863734119,
+          0.03552326289189789,
+          -0.29571893411687955
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2102,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2103",
+      "group": "heldout_noisy",
+      "seed": 2103,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          0.1870847746209564,
+          -0.17900569948751635,
+          -0.1305657867709914
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2103,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2104",
+      "group": "heldout_noisy",
+      "seed": 2104,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          0.1424886406089083,
+          -0.21922048919746898,
+          0.3242703785155072
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2104,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2105",
+      "group": "heldout_noisy",
+      "seed": 2105,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          -0.2137586554171324,
+          -0.08542981429245489,
+          -0.2928938920348112
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2105,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2106",
+      "group": "heldout_noisy",
+      "seed": 2106,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          -0.2217552578525175,
+          0.08504893204398867,
+          0.20535570314912321
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2106,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2107",
+      "group": "heldout_noisy",
+      "seed": 2107,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          -0.14870515855085242,
+          0.14826035777497493,
+          0.08599591159308417
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2107,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2108",
+      "group": "heldout_noisy",
+      "seed": 2108,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          -0.18275838923292456,
+          0.12008208858169689,
+          0.07594995682169903
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2108,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2109",
+      "group": "heldout_noisy",
+      "seed": 2109,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          -0.3287912487101494,
+          0.11154711997399452,
+          -0.1896547797927729
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2109,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2110",
+      "group": "heldout_noisy",
+      "seed": 2110,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          -0.15858979220400415,
+          0.0438876587770719,
+          0.2878277001063725
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2110,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2111",
+      "group": "heldout_noisy",
+      "seed": 2111,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          0.19924617771382847,
+          0.015401487754828691,
+          0.05293570818241444
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2111,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2112",
+      "group": "heldout_noisy",
+      "seed": 2112,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          0.12446687561660347,
+          -0.011296812001024559,
+          -0.31375300228576153
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2112,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2113",
+      "group": "heldout_noisy",
+      "seed": 2113,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          0.12578968367181875,
+          -0.1247614758720727,
+          -0.2250578438308023
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2113,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2114",
+      "group": "heldout_noisy",
+      "seed": 2114,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          -0.07912317645320838,
+          0.2715586331522174,
+          0.1465491572303681
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2114,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2115",
+      "group": "heldout_noisy",
+      "seed": 2115,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          0.11337439950740774,
+          -0.11567671314206546,
+          -0.19166210915231113
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2115,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_noisy-2116",
+      "group": "heldout_noisy",
+      "seed": 2116,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.02,
+        "eps_x": [
+          0.027885046091151777,
+          -0.02201393794275236,
+          -0.20288655346506748
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2116,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift_noisy-2201",
+      "group": "heldout_drift_noisy",
+      "seed": 2201,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          -0.09483662775849944,
+          -0.248706706370585,
+          0.09134925077403261
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2201,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift_noisy-2202",
+      "group": "heldout_drift_noisy",
+      "seed": 2202,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          -0.2988635645793337,
+          -0.03025644069279687,
+          0.18583032479814132
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2202,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift_noisy-2203",
+      "group": "heldout_drift_noisy",
+      "seed": 2203,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          0.33388706931339696,
+          0.03679056955329085,
+          0.02537104154997738
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2203,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift_noisy-2204",
+      "group": "heldout_drift_noisy",
+      "seed": 2204,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          -0.10006334733651759,
+          -0.22599519482791142,
+          0.20701656918514122
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2204,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift_noisy-2205",
+      "group": "heldout_drift_noisy",
+      "seed": 2205,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          0.23607321038982942,
+          -0.12273149200367334,
+          0.2594082011405705
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2205,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift_noisy-2206",
+      "group": "heldout_drift_noisy",
+      "seed": 2206,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          -0.29011927417915184,
+          0.22950731889256126,
+          -0.07377162672754145
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2206,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift_noisy-2207",
+      "group": "heldout_drift_noisy",
+      "seed": 2207,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          0.11712793449618414,
+          -0.21377189454205253,
+          0.20957514004557753
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2207,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift_noisy-2208",
+      "group": "heldout_drift_noisy",
+      "seed": 2208,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          -0.013049015006912745,
+          0.2635004448391245,
+          -0.017522508284637528
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2208,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift_noisy-2209",
+      "group": "heldout_drift_noisy",
+      "seed": 2209,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          0.11459730934955709,
+          -0.2912712233447889,
+          -0.3326996777364419
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2209,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift_noisy-2210",
+      "group": "heldout_drift_noisy",
+      "seed": 2210,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          -0.3197704723364185,
+          -0.12559110909288781,
+          -0.1885230371740856
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2210,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift_noisy-2211",
+      "group": "heldout_drift_noisy",
+      "seed": 2211,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          0.17415064584049433,
+          0.22089837845945792,
+          0.1460999488594294
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2211,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "heldout_drift_noisy-2212",
+      "group": "heldout_drift_noisy",
+      "seed": 2212,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          0.037128703792822404,
+          -0.3243033489347913,
+          0.27717107382818296
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 2212,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "static_control-3001",
+      "group": "static_control",
+      "seed": 3001,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.30979519901994357,
+          -0.16376649182956848,
+          0.19576236754266763
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3001,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "static_control-3002",
+      "group": "static_control",
+      "seed": 3002,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.12214923246424658,
+          0.3347126226597966,
+          -0.003258894878775953
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3002,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "static_control-3003",
+      "group": "static_control",
+      "seed": 3003,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.11914866623074313,
+          -0.21035436135868815,
+          0.28460686736668395
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3003,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "static_control-3004",
+      "group": "static_control",
+      "seed": 3004,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.03854165047208841,
+          -0.10574108426910436,
+          -0.025696999428235
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3004,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "static_control-3005",
+      "group": "static_control",
+      "seed": 3005,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.06553196372247055,
+          -0.017889352055611263,
+          0.27626522586068136
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3005,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "static_control-3006",
+      "group": "static_control",
+      "seed": 3006,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.08802357010319001,
+          -0.026474324120352666,
+          0.1721621035870825
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3006,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "static_control-3007",
+      "group": "static_control",
+      "seed": 3007,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.056062261794938895,
+          -0.041090252435239394,
+          0.014072402990634891
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3007,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "static_control-3008",
+      "group": "static_control",
+      "seed": 3008,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.16337613182690602,
+          0.2968020245075904,
+          0.334733518860424
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.0,
+        "drift_period": 60.0,
+        "drift_slope": 0.0,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3008,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "latency-3101-L0",
+      "group": "latency",
+      "seed": 3101,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.07597000056842806,
+          -0.10049895246331428,
+          -0.10601465085076686
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3101,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 0,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "latency-3101-L5",
+      "group": "latency",
+      "seed": 3101,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.07597000056842806,
+          -0.10049895246331428,
+          -0.10601465085076686
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3101,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 5,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "latency-3101-L10",
+      "group": "latency",
+      "seed": 3101,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.07597000056842806,
+          -0.10049895246331428,
+          -0.10601465085076686
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3101,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 10,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "latency-3102-L0",
+      "group": "latency",
+      "seed": 3102,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.1512941202357212,
+          0.1432916425755339,
+          -0.07025103566843144
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3102,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 0,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "latency-3102-L5",
+      "group": "latency",
+      "seed": 3102,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.1512941202357212,
+          0.1432916425755339,
+          -0.07025103566843144
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3102,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 5,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "latency-3102-L10",
+      "group": "latency",
+      "seed": 3102,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.1512941202357212,
+          0.1432916425755339,
+          -0.07025103566843144
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3102,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 10,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "latency-3103-L0",
+      "group": "latency",
+      "seed": 3103,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.12489898722414577,
+          -0.09884803285940336,
+          0.09757195589965195
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3103,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 0,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "latency-3103-L5",
+      "group": "latency",
+      "seed": 3103,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.12489898722414577,
+          -0.09884803285940336,
+          0.09757195589965195
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3103,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 5,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "latency-3103-L10",
+      "group": "latency",
+      "seed": 3103,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.12489898722414577,
+          -0.09884803285940336,
+          0.09757195589965195
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3103,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 10,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "latency-3104-L0",
+      "group": "latency",
+      "seed": 3104,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.0065695007665868554,
+          0.16311855117908214,
+          -0.20919030282364265
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3104,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 0,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "latency-3104-L5",
+      "group": "latency",
+      "seed": 3104,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.0065695007665868554,
+          0.16311855117908214,
+          -0.20919030282364265
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3104,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 5,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "latency-3104-L10",
+      "group": "latency",
+      "seed": 3104,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          -0.0065695007665868554,
+          0.16311855117908214,
+          -0.20919030282364265
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3104,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 10,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "distance_5-3201",
+      "group": "distance_5",
+      "seed": 3201,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 5,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          -0.3029705945708367,
+          0.08445487547013186,
+          0.33843600522340944,
+          -0.2867862031977152,
+          -0.3003775019133312
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 2000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3201,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "distance_5-3202",
+      "group": "distance_5",
+      "seed": 3202,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 5,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          0.08696239883801421,
+          -0.23372713526339822,
+          -0.0018047660804478283,
+          0.28124914799488865,
+          -0.19565084965773655
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 2000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3202,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "distance_5-3203",
+      "group": "distance_5",
+      "seed": 3203,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 5,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          0.06123362795146514,
+          0.013675005899564274,
+          -0.2933935323616037,
+          -0.25640013241660037,
+          -0.21091128892479793
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 2000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3203,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "distance_5-3204",
+      "group": "distance_5",
+      "seed": 3204,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 5,
+        "basis": "Z",
+        "p": 0.005,
+        "q": 0.01,
+        "eps_x": [
+          0.3227889566685824,
+          0.31953999949616285,
+          -0.18509244886515802,
+          -0.2989889612575758,
+          -0.29020764481534334
+        ],
+        "eps_z": [
+          0.0
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 2000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3204,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "phase_memory-3301",
+      "group": "phase_memory",
+      "seed": 3301,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "X",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.0
+        ],
+        "eps_z": [
+          0.14050031358156634,
+          0.009160024400453826,
+          -0.2455141985236412
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3301,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "phase_memory-3302",
+      "group": "phase_memory",
+      "seed": 3302,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "X",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.0
+        ],
+        "eps_z": [
+          -0.05267543052047102,
+          -0.08731556617797592,
+          0.06440356674603309
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3302,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "phase_memory-3303",
+      "group": "phase_memory",
+      "seed": 3303,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "X",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.0
+        ],
+        "eps_z": [
+          -0.04238412792724061,
+          0.2584719491941757,
+          0.0819156385549693
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3303,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "phase_memory-3304",
+      "group": "phase_memory",
+      "seed": 3304,
+      "config": {
+        "experiment": "S1",
+        "code": "repetition",
+        "distance": 3,
+        "basis": "X",
+        "p": 0.002,
+        "q": 0.0,
+        "eps_x": [
+          0.0
+        ],
+        "eps_z": [
+          0.17731740546844443,
+          -0.15945216723984354,
+          -0.190826992031989
+        ],
+        "zz": 0.0,
+        "drift_amplitude": 0.15,
+        "drift_period": 60.0,
+        "drift_slope": 0.001,
+        "rounds": 60,
+        "shots": 1000,
+        "evaluation_shots": 4000,
+        "window": 1,
+        "iterations": 20,
+        "cadence": 20,
+        "optimizer": "spsa",
+        "seed": 3304,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "surface_Z-3401",
+      "group": "surface",
+      "seed": 3401,
+      "config": {
+        "experiment": "S1",
+        "code": "surface",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.01,
+        "eps_x": [
+          0.12
+        ],
+        "eps_z": [
+          -0.08
+        ],
+        "zz": 0.08,
+        "drift_amplitude": 0.1,
+        "drift_period": 20.0,
+        "drift_slope": 0.0,
+        "rounds": 20,
+        "shots": 128,
+        "evaluation_shots": 512,
+        "window": 1,
+        "iterations": 30,
+        "cadence": 10,
+        "optimizer": "spsa",
+        "seed": 3401,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "surface_Z-3402",
+      "group": "surface",
+      "seed": 3402,
+      "config": {
+        "experiment": "S1",
+        "code": "surface",
+        "distance": 3,
+        "basis": "Z",
+        "p": 0.002,
+        "q": 0.01,
+        "eps_x": [
+          0.12
+        ],
+        "eps_z": [
+          -0.08
+        ],
+        "zz": 0.08,
+        "drift_amplitude": 0.1,
+        "drift_period": 20.0,
+        "drift_slope": 0.0,
+        "rounds": 20,
+        "shots": 128,
+        "evaluation_shots": 512,
+        "window": 1,
+        "iterations": 30,
+        "cadence": 10,
+        "optimizer": "spsa",
+        "seed": 3402,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "surface_X-3411",
+      "group": "surface",
+      "seed": 3411,
+      "config": {
+        "experiment": "S1",
+        "code": "surface",
+        "distance": 3,
+        "basis": "X",
+        "p": 0.002,
+        "q": 0.01,
+        "eps_x": [
+          0.12
+        ],
+        "eps_z": [
+          -0.08
+        ],
+        "zz": 0.08,
+        "drift_amplitude": 0.1,
+        "drift_period": 20.0,
+        "drift_slope": 0.0,
+        "rounds": 20,
+        "shots": 128,
+        "evaluation_shots": 512,
+        "window": 1,
+        "iterations": 30,
+        "cadence": 10,
+        "optimizer": "spsa",
+        "seed": 3411,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    },
+    {
+      "id": "surface_X-3412",
+      "group": "surface",
+      "seed": 3412,
+      "config": {
+        "experiment": "S1",
+        "code": "surface",
+        "distance": 3,
+        "basis": "X",
+        "p": 0.002,
+        "q": 0.01,
+        "eps_x": [
+          0.12
+        ],
+        "eps_z": [
+          -0.08
+        ],
+        "zz": 0.08,
+        "drift_amplitude": 0.1,
+        "drift_period": 20.0,
+        "drift_slope": 0.0,
+        "rounds": 20,
+        "shots": 128,
+        "evaluation_shots": 512,
+        "window": 1,
+        "iterations": 30,
+        "cadence": 10,
+        "optimizer": "spsa",
+        "seed": 3412,
+        "backend": "local",
+        "device": "cpu",
+        "aer_method": "density_matrix",
+        "max_shots": 10000000,
+        "max_remote_jobs": 1000,
+        "max_credits": 10.0,
+        "batch_size": 256
+      },
+      "streaming": {
+        "dither": 0.04,
+        "process": 0.04,
+        "prior": 0.05,
+        "latency": 2,
+        "decoder_window": 10,
+        "decoder_significance": 3.0
+      }
+    }
+  ],
+  "notes": [
+    "Shots are a lockstep ensemble of identical memories split into two control groups.",
+    "Streaming feedback uses ensemble syndrome counts with a modeled latency in rounds.",
+    "Periodic recalibration freezes memory time during probes, which favours it.",
+    "Spacetime methods keep a Pauli frame; spatial methods correct physically each round.",
+    "Learned decoder weights use detection events only, causally up to each endpoint.",
+    "Local simulation only: no hardware, cloud, threshold or quantum-advantage claim."
+  ]
+}
