@@ -119,8 +119,12 @@ class SpacetimeDecoder:
     def _mean(prefix: np.ndarray, lo: int, hi: int) -> np.ndarray:
         return (prefix[hi + 1] - prefix[lo]) / (hi - lo + 1)
 
-    def _learned(self, prefix: dict, rounds: int, shots: int) -> dict:
-        """Edge probabilities for an endpoint after ``rounds`` noisy layers (causal)."""
+    def _learned(self, prefix: dict, rounds: int, shots: int, closed: bool = False) -> dict:
+        """Edge probabilities for an endpoint after ``rounds`` noisy layers (causal).
+
+        ``closed`` marks the last layer as a noisy terminal readout with no later
+        measurement, so it has no outgoing measurement-error edge.
+        """
         edges = {"pair": {}, "time": {}, "boundary": {}}
         for t in range(rounds):
             lo, hi = max(0, t - self.half), min(rounds - 1, t + self.half)
@@ -134,6 +138,8 @@ class SpacetimeDecoder:
                 noise = np.sqrt(max(x[a] * x[b], 1e-12) / samples)
                 if pattern.structural or (np.isfinite(p) and excess > self.significance * noise):
                     edges["pair"][(t, a, b)] = float(p)
+            if closed and t == rounds - 1:
+                continue
             centre = min(t, rounds - 2)
             if centre >= 0:
                 lo, hi = max(0, centre - self.half), min(rounds - 2, centre + self.half)
@@ -201,11 +207,45 @@ class SpacetimeDecoder:
                         ids = {0} if self.patterns[(a,)].logical else set()
                         matching.add_boundary_edge(t * node + a, fault_ids=ids, weight=weight(p))
             for c in range(self.checks):
+                if edges is not None and (t, c) not in edges["time"]:
+                    continue
                 p = edges["time"][(t, c)] if edges is not None else None
                 matching.add_edge(
                     t * node + c, (t + 1) * node + c, fault_ids=set(), weight=weight(p)
                 )
         return matching
+
+    def decode_noisy_readout(
+        self, observed: np.ndarray, final_syndrome: np.ndarray, raw_parity: np.ndarray
+    ) -> tuple[np.ndarray, dict]:
+        """Decode one endpoint whose terminal data readout is itself noisy (hardware).
+
+        The final readout becomes an ordinary layer with data edges, so a readout
+        flip on a data qubit is a data fault in that layer; only an extra all-zero
+        layer closes the graph. Learned statistics include the readout layer.
+        Returns per-shot failure indicators and a description of the weights.
+        """
+        rounds, shots, _ = observed.shape
+        layers = rounds + 1
+        events = detection_events(np.concatenate([observed, final_syndrome[None]], axis=0))
+        edges = (
+            self._learned(self._moments(events), layers, shots, closed=True)
+            if self.weighting == "learned"
+            else None
+        )
+        matching = self._matching(layers, edges)
+        padded = np.concatenate([events, np.zeros_like(events[:1])], axis=0)
+        detectors = padded.transpose(1, 0, 2).reshape(shots, -1).astype(np.uint8)
+        detectors = detectors[:, : matching.num_nodes]  # padding layer is all zeros
+        failed = raw_parity ^ matching.decode_batch(detectors)[:, 0]
+        summary = {}
+        if edges is not None:
+            summary = {
+                "pair": {f"{k[0]}:{k[1]}-{k[2]}": v for k, v in edges["pair"].items()},
+                "time": {f"{k[0]}:{k[1]}": v for k, v in edges["time"].items()},
+                "boundary": {f"{k[0]}:{k[1]}": v for k, v in edges["boundary"].items()},
+            }
+        return failed.astype(np.uint8), summary
 
     def failures(
         self, observed: np.ndarray, final_syndrome: np.ndarray, raw_parity: np.ndarray
