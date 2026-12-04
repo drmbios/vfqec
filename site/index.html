@@ -6,18 +6,19 @@
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0e272b">
-  <meta name="description" content="Replay a real BlueQubit CPU hybrid experiment in syndrome-only virtual-field quantum error correction. Explore six methods, calibration, and reproducible results.">
+  <meta name="description" content="Syndrome-only virtual-field quantum error correction: real-time drift tracking, learned spacetime decoding, a first quantum-hardware run, and a replay of the verified BlueQubit E1 experiment.">
   <title>VFQEC — Learn the error. Keep the memory.</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
   <script src="./research.js" defer></script>
+  <script src="./realtime.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#lab">Skip to experiment</a>
 <header class="header wrap">
   <a class="brand" href="#" aria-label="VFQEC home"><span class="brand-mark">↗</span>VFQEC<span class="brand-description">VIRTUAL-FIELD QEC</span></a>
-  <nav aria-label="Main navigation"><a href="#research">New research</a><a href="#lab">E1 replay</a><a class="repo-link" href="https://github.com/drmbios/vfqec">GitHub <span aria-hidden="true">↗</span></a></nav>
+  <nav aria-label="Main navigation"><a href="#realtime">Real-time QEC</a><a href="#research">F1 research</a><a href="#lab">E1 replay</a><a class="repo-link" href="https://github.com/drmbios/vfqec">GitHub <span aria-hidden="true">↗</span></a></nav>
 </header>
 <main>
   <section class="hero wrap" aria-labelledby="hero-title">
@@ -78,6 +79,25 @@
       </article>
     </div>
     <div class="experiment-note"><span class="info-icon">i</span><p>One seed, one noise model. The 11× comparison describes the final observed counts, not a guaranteed improvement. Round readouts share simulated trajectories; uncertainty intervals are per point. No hardware performance or fault-tolerant threshold is claimed.</p></div>
+  </section>
+  <section id="realtime" class="research-section wrap" aria-labelledby="realtime-title">
+    <div class="section-heading"><div><p class="eyebrow">NEW / S1 + H1 · DECEMBER 2026</p><h2 id="realtime-title">Correct it while it runs.</h2></div><p>80 frozen simulated cases.<br>13 real quantum-hardware jobs.</p></div>
+    <p class="research-lead">Two additions: a Kalman tracker that learns a drifting error from the live memory's own syndromes, with no pause and no extra probe shots, and a decoder that reads the whole syndrome history with error weights learned from the data. Both see syndromes only.</p>
+    <p id="realtime-status" role="status">Loading the S1 study…</p>
+    <div class="research-metrics">
+      <article><span>P1 · DRIFTING FIELD</span><strong id="s1-p1">—</strong><p id="s1-p1-note">Streaming tracking vs periodic recalibration.</p></article>
+      <article><span>P2 · NOISY SYNDROMES</span><strong id="s1-p2">—</strong><p id="s1-p2-note">Learned spacetime vs round-by-round decoding.</p></article>
+      <article><span>P3 · BOTH TOGETHER</span><strong id="s1-p3">—</strong><p id="s1-p3-note">Streaming + learned decoding vs periodic recalibration.</p></article>
+    </div>
+    <div class="research-caveat"><strong>Where it does not help.</strong><p>Without drift, the tracking dither costs accuracy (+21% vs calibrating once). A 10-round feedback delay erases the benefit. Spacetime decoding gains nothing when syndrome measurement is noiseless. The d=3 surface code with ZZ crosstalk barely improves. Shots form a lockstep ensemble of memories in local simulation, not hardware timing.</p></div>
+    <div class="table-scroll"><table class="research-table"><thead><tr><th>Contrast</th><th>Panel</th><th>Candidate</th><th>Reference</th><th>Change</th><th>Result</th></tr></thead><tbody id="s1-contrasts"></tbody></table></div>
+    <details class="research-figure"><summary>View the S1 comparison figure</summary><img src="./s1/comparison.png" alt="Paired contrasts with case-bootstrap intervals, and mean final logical error per method in the three held-out panels" loading="lazy"></details>
+    <div class="research-links"><a href="./s1/summary.json">S1 summary ↗</a><a href="./s1/results.json.gz" download>All 80 raw cases ↓</a><a href="./s1/protocol.json">Frozen protocol ↗</a><a class="button primary" href="https://github.com/drmbios/vfqec/blob/main/benchmarks/S1-streaming/README.md">Read the S1 study ↗</a></div>
+    <div class="research-explorer">
+      <div><p class="eyebrow">H1 · FIRST REAL QUANTUM HARDWARE RUN</p><h3>A partial run, reported in full.</h3><p id="h1-lead">A 3-qubit repetition memory on BlueQubit's quantum device. The run stopped when the account balance ran out.</p><p class="micro-copy" id="h1-calibration"></p><p class="micro-copy">A bit-order parsing bug meant the executed “calibrated” run used a wrong compensation. It was found, fixed, regression-tested and is disclosed. All tables are rebuilt from the provider's raw counts.</p></div>
+      <div class="table-scroll"><table class="research-table"><thead><tr><th>Setting</th><th>Majority vote</th><th>Uniform spacetime</th><th>Learned spacetime</th></tr></thead><tbody id="h1-results"></tbody></table><p id="h1-note" class="micro-copy"></p></div>
+    </div>
+    <div class="research-links"><a href="./h1/summary.json">H1 summary &amp; job costs ↗</a><a href="./h1/raw-counts.json.gz" download>Raw hardware counts ↓</a><a href="./h1/protocol.json">H1 protocol ↗</a><a href="https://github.com/drmbios/vfqec/blob/main/benchmarks/H1-hardware/README.md">Read the H1 report ↗</a></div>
   </section>
   <section id="research" class="research-section wrap" aria-labelledby="research-title">
     <div class="section-heading"><div><p class="eyebrow">NEW / F1 RESEARCH · OCTOBER 2026</p><h2 id="research-title">Fewer probes.<br>A measured trade-off.</h2></div><p>48 frozen local cases.<br>24 independent held-out configurations.</p></div>

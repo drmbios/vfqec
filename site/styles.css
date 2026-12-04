@@ -28,6 +28,7 @@
 .research-table th, .research-table td { padding: 15px 12px; text-align: left; border-bottom: 1px solid #e1e8df; }
 .research-table th { font-size: 11px; color: #5f7169; }
 .research-table .fourier-row { background: #e9f5ec; font-weight: 700; }
+.research-table .muted-row { color: #8a958f; font-style: italic; }
 .research-figure { background: white; border: 1px solid #dce3d9; padding: 18px; border-radius: 12px; }
 .research-figure summary { cursor: pointer; font-size: 14px; font-weight: 700; }
 .research-figure img { display: block; width: 100%; height: auto; margin-top: 20px; }
