@@ -9,6 +9,7 @@ after all controllers and decoders have finished.
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -245,14 +246,26 @@ def _evaluate(memory_args, schedule, tracker, recover, rounds, seed, decoders):
     return decoded, centres
 
 
-def run_case(case: dict, protocol: dict) -> dict:
-    config = Config.model_validate(case["config"] | {"backend": "local"})
+# Declared after the local campaign and before any cloud run (see CLOUD-ADDENDUM.md).
+# Cloud reproductions verify execution; they never enter the frozen contrasts.
+CLOUD_CASES = ("heldout_drift-2001", "heldout_noisy-2101")
+
+
+def run_case(case: dict, protocol: dict, cloud_client=None) -> dict:
+    cloud = cloud_client is not None
+    overrides = {"backend": "bluequbit", "max_remote_jobs": 1500} if cloud else {"backend": "local"}
+    config = Config.model_validate(case["config"] | overrides)
     settings = case["streaming"]
     ledger = Ledger()
     run_id = ledger.create(config.model_dump())
     ledger.finish(run_id, "running")
     try:
-        backend = LocalBackend()
+        if cloud:
+            from vfqec.backends.bluequbit import BlueQubitBackend
+
+            backend = BlueQubitBackend(config, ledger, run_id, client=cloud_client)
+        else:
+            backend = LocalBackend()
         code, plant = make_code(config), HiddenPlant(config)
         executor = ExecutionAgent(config, code, plant, backend, ledger, run_id)
         surface = config.code == "surface"
@@ -352,6 +365,7 @@ def run_case(case: dict, protocol: dict) -> dict:
             "methods": methods,
             "true_fields": [plant.oracle_theta(t).tolist() for t in range(config.rounds)],
             "shots_used": executor.used,
+            "remote_jobs": ledger.run_jobs(run_id) if cloud else [],
         }
         ledger.finish(run_id, "complete", {"case": case["id"]})
         return result
@@ -366,7 +380,7 @@ def run_case(case: dict, protocol: dict) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=["protocol", *STAGES, "report"])
+    parser.add_argument("stage", choices=["protocol", *STAGES, "cloud", "report"])
     parser.add_argument("--root", type=Path, default=Path("results/S1-campaign"))
     parser.add_argument("--group", help="Run only this group within the stage")
     args = parser.parse_args()
@@ -387,10 +401,32 @@ def main() -> None:
         results = [json.loads(p.read_text()) for p in sorted((root / "local").glob("*.json"))]
         print(json.dumps(write_report(results, protocol, root)["primary"], indent=2), flush=True)
         return
-    directory = root / "local"
+    cloud_client = None
+    if args.stage == "cloud":
+        import logging
+
+        import bluequbit
+        from dotenv import load_dotenv
+
+        from vfqec.backends.campaign_budget import CampaignBudgetClient
+
+        load_dotenv()
+        credential = os.getenv("BLUEQUBIT_API_TOKEN")
+        if not credential:
+            raise ValueError("Configure the BlueQubit credential in the environment")
+        logging.getLogger("bluequbit-python-sdk").setLevel(logging.CRITICAL)
+        raw = bluequbit.init(api_token=credential, execution_mode="cloud")
+        raw._set_api_min_request_interval(0.3)
+        cloud_client = CampaignBudgetClient(
+            raw, path=root / "cloud-budget.sqlite3", cap_usd="10", max_jobs=2500
+        )
+    directory = root / ("cloud" if cloud_client else "local")
     directory.mkdir(exist_ok=True)
     for case in protocol["cases"]:
-        if case["group"] not in STAGES[args.stage]:
+        if cloud_client is not None:
+            if case["id"] not in CLOUD_CASES:
+                continue
+        elif case["group"] not in STAGES[args.stage]:
             continue
         if args.group and case["group"] != args.group:
             continue
@@ -401,8 +437,10 @@ def main() -> None:
                 raise ValueError("Completed case differs from the frozen protocol; use a new root")
             continue
         print(json.dumps({"event": "started", "case": case["id"]}), flush=True)
-        result = run_case(case, protocol)
+        result = run_case(case, protocol, cloud_client)
         path.write_text(json.dumps(result, allow_nan=False))
+        if cloud_client is not None:
+            (root / "cloud-budget.json").write_text(json.dumps(cloud_client.summary(), indent=2))
         print(
             json.dumps(
                 {
