@@ -9,6 +9,62 @@ This is a phenomenological simulation, not a claim of a new fault-tolerant thres
 hardware performance. It includes real numerical results, an API/worker/dashboard stack,
 and explicit execution provenance. No API key is needed for local experiments.
 
+## December 2026: real-time tracking and learned spacetime decoding (S1)
+
+Two additions let the memory correct itself while it runs, still from syndromes only:
+
+- **Streaming tracking** (`optimizers/streaming.py`). A Kalman filter learns the
+  drifting field from the live memory's own syndrome rates. It uses two small,
+  opposite dither groups and a modeled feedback latency, and spends no dedicated
+  probe shots after the initial calibration.
+- **Learned spacetime decoding** (`decoders/spacetime.py`). The memory keeps a
+  Pauli frame, and its full syndrome history is matched across rounds with edge
+  weights learned from detection-event correlations. These include extra edges for
+  correlated errors.
+
+In a protocol frozen before the held-out runs (80 cases, all retained), all three
+primary contrasts were supported at the familywise level:
+
+| Held-out panel | Result |
+|---|---|
+| Drift, q=0 (16 cases) | streaming 0.15% vs periodic recalibration 0.65% final logical error (−77%, 16/16) |
+| Static, q=0.02 (16 cases) | learned spacetime 1.60% vs spatial 8.59% (−81%); vs uniform-weight spacetime −57% |
+| Drift + q=0.01 (12 cases) | streaming + learned decoding 2.61% vs periodic 5.75% (−55%, 12/12) |
+
+Negative results are reported with equal weight. Without drift, the dither makes
+streaming slightly worse than calibrating once (+21%, noninferior at 0.1 pp). With a
+10-round feedback latency, streaming is worse than calibrating once (127 vs 68
+failures). With noiseless syndrome measurement, spacetime decoding is worse than
+spatial correction (294 vs 259). The d=3 surface code with ZZ crosstalk
+improves very little. These are lockstep-ensemble local simulations, not
+hardware-timed results.
+
+Two held-out cases re-executed on BlueQubit's CPU simulator (904 jobs, USD 0)
+reproduced every local failure count in every round, bit for bit.
+
+[S1 study and raw evidence](benchmarks/S1-streaming/README.md) ·
+[Frozen protocol](benchmarks/S1-streaming/PROTOCOL.md)
+
+```bash
+python -m vfqec.streaming_study protocol
+python -m vfqec.streaming_study development
+python -m vfqec.streaming_study heldout
+python -m vfqec.streaming_study extensions
+python -m vfqec.streaming_study report
+```
+
+### First real-hardware run (H1, partial)
+
+A 3-qubit repetition memory ran on BlueQubit's `quantum` device: 13 jobs, USD 9.36,
+stopped when the account balance ran out. Calibration recovered an injected field
+from hardware syndromes alone: (0.37, −0.33, 0.24) rad learned, versus
+(0.45, −0.35, 0.40) rad true. Learned spacetime decoding beat majority voting in
+two of four settings (15.6% → 8.3%, 28.0% → 18.8%), made no difference in one, and
+was worse in one. A bit-order parsing bug meant the executed `calibrated` run used
+a wrong compensation. It was found, fixed, regression-tested and is fully
+disclosed; the corrected compensation was not run before funds ran out.
+[H1 report and raw counts](benchmarks/H1-hardware/README.md)
+
 ## October 2026 research extension
 
 The new **validation-gated Fourier controller** used **60,000 simulated calibration

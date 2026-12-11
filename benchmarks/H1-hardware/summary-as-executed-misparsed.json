@@ -1,0 +1,647 @@
+{
+  "protocol_sha256": "3a462ed36ae7cae0cf4d5bdf5c456faf253282309c4c85016901e7987a4d8dfb",
+  "calibration": {
+    "theta": [
+      0.37157114396226953,
+      -0.3047253740744207,
+      -0.7
+    ],
+    "fits": [
+      {
+        "costs": [
+          0.1815,
+          0.059,
+          0.055
+        ],
+        "cosine": -0.2519584585168739,
+        "sine": -0.09818109818003683
+      },
+      {
+        "costs": [
+          0.0615,
+          0.056,
+          0.13
+        ],
+        "cosine": -0.1690354215366369,
+        "sine": 0.053165258698280815
+      },
+      {
+        "costs": [
+          0.054,
+          0.0565,
+          0.0605
+        ],
+        "cosine": -0.0031893475761629493,
+        "sine": 0.0050448785626105875
+      }
+    ],
+    "costs": {
+      "cal-q0-a0": 0.1815,
+      "cal-q0-a1": 0.059,
+      "cal-q0-a2": 0.055,
+      "cal-q1-a0": 0.0615,
+      "cal-q1-a1": 0.056,
+      "cal-q1-a2": 0.13,
+      "cal-q2-a0": 0.054,
+      "cal-q2-a1": 0.0565,
+      "cal-q2-a2": 0.0605
+    }
+  },
+  "field_rad_evaluation_only": [
+    0.45,
+    -0.35,
+    0.4
+  ],
+  "settings": {
+    "no_field": {
+      "replicates": 1,
+      "decoders": {
+        "final_readout": {
+          "failures": 509,
+          "shots": 1000,
+          "rate": 0.509,
+          "wilson95": [
+            0.4780395841354991,
+            0.5398915316899459
+          ]
+        },
+        "spacetime_uniform": {
+          "failures": 522,
+          "shots": 1000,
+          "rate": 0.522,
+          "wilson95": [
+            0.4910146833982431,
+            0.5528169330639557
+          ]
+        },
+        "spacetime_learned": {
+          "failures": 447,
+          "shots": 1000,
+          "rate": 0.447,
+          "wilson95": [
+            0.4164454520911983,
+            0.47796019915895915
+          ]
+        }
+      },
+      "syndrome_fraction": 0.32716666666666666,
+      "learned_weights": {
+        "pair": {
+          "0:0-1": 0.26085862655904124,
+          "1:0-1": 0.26085862655904124,
+          "2:0-1": 0.26085862655904124,
+          "3:0-1": 0.26085862655904124
+        },
+        "time": {
+          "0:0": 0.26085862655904124,
+          "0:1": 0.29293720759151337,
+          "1:0": 0.26085862655904124,
+          "1:1": 0.29293720759151337,
+          "2:0": 0.26085862655904124,
+          "2:1": 0.29293720759151337
+        },
+        "boundary": {
+          "0:0": 0.3065610859728507,
+          "0:1": 0,
+          "1:0": 0.09555531683247792,
+          "1:1": 0,
+          "2:0": 0.09555531683247792,
+          "2:1": 0,
+          "3:0": 0.3065610859728507,
+          "3:1": 0
+        }
+      },
+      "paired": {
+        "learned_vs_final_readout": {
+          "only_first_failed": 69,
+          "only_second_failed": 131,
+          "p_value": 1.3857451572364532e-05
+        },
+        "learned_vs_uniform": {
+          "only_first_failed": 131,
+          "only_second_failed": 206,
+          "p_value": 5.198727726349041e-05
+        }
+      }
+    },
+    "standard": {
+      "replicates": 1,
+      "decoders": {
+        "final_readout": {
+          "failures": 516,
+          "shots": 1000,
+          "rate": 0.516,
+          "wilson95": [
+            0.48502358387647304,
+            0.5468539553687625
+          ]
+        },
+        "spacetime_uniform": {
+          "failures": 484,
+          "shots": 1000,
+          "rate": 0.484,
+          "wilson95": [
+            0.4531460446312376,
+            0.514976416123527
+          ]
+        },
+        "spacetime_learned": {
+          "failures": 439,
+          "shots": 1000,
+          "rate": 0.439,
+          "wilson95": [
+            0.40853263868139544,
+            0.4699342429461443
+          ]
+        }
+      },
+      "syndrome_fraction": 0.4076666666666667,
+      "learned_weights": {
+        "pair": {
+          "0:0-1": 0.3372735883223894,
+          "1:0-1": 0.3372735883223894,
+          "2:0-1": 0.3372735883223894,
+          "3:0-1": 0.3372735883223894
+        },
+        "time": {
+          "0:0": 0.3372735883223894,
+          "0:1": 0.40077120293651314,
+          "1:0": 0.3372735883223894,
+          "1:1": 0.40077120293651314,
+          "2:0": 0.3372735883223894,
+          "2:1": 0.40077120293651314
+        },
+        "boundary": {
+          "0:0": 0.2710526315789469,
+          "0:1": 0,
+          "1:0": 0,
+          "1:1": 0,
+          "2:0": 0,
+          "2:1": 0,
+          "3:0": 0.2710526315789469,
+          "3:1": 0
+        }
+      },
+      "paired": {
+        "learned_vs_final_readout": {
+          "only_first_failed": 63,
+          "only_second_failed": 140,
+          "p_value": 6.755683065564371e-08
+        },
+        "learned_vs_uniform": {
+          "only_first_failed": 146,
+          "only_second_failed": 191,
+          "p_value": 0.016410262629974488
+        }
+      }
+    },
+    "calibrated": {
+      "replicates": 1,
+      "decoders": {
+        "final_readout": {
+          "failures": 504,
+          "shots": 1000,
+          "rate": 0.504,
+          "wilson95": [
+            0.473054712603807,
+            0.534914672207502
+          ]
+        },
+        "spacetime_uniform": {
+          "failures": 530,
+          "shots": 1000,
+          "rate": 0.53,
+          "wilson95": [
+            0.49900973970958434,
+            0.5607606463752323
+          ]
+        },
+        "spacetime_learned": {
+          "failures": 561,
+          "shots": 1000,
+          "rate": 0.561,
+          "wilson95": [
+            0.5300657570538558,
+            0.5914673613186046
+          ]
+        }
+      },
+      "syndrome_fraction": 0.436,
+      "learned_weights": {
+        "pair": {
+          "0:0-1": 0.3808522742325506,
+          "1:0-1": 0.3808522742325506,
+          "2:0-1": 0.3808522742325506,
+          "3:0-1": 0.3808522742325506
+        },
+        "time": {
+          "0:0": 0.3808522742325506,
+          "0:1": 0.3808522742325506,
+          "1:0": 0.3808522742325506,
+          "1:1": 0.3808522742325506,
+          "2:0": 0.3808522742325506,
+          "2:1": 0.3808522742325506
+        },
+        "boundary": {
+          "0:0": 0,
+          "0:1": 0.3371040723981878,
+          "1:0": 0,
+          "1:1": 0,
+          "2:0": 0,
+          "2:1": 0,
+          "3:0": 0,
+          "3:1": 0.3371040723981878
+        }
+      },
+      "paired": {
+        "learned_vs_final_readout": {
+          "only_first_failed": 128,
+          "only_second_failed": 71,
+          "p_value": 6.469436637411362e-05
+        },
+        "learned_vs_uniform": {
+          "only_first_failed": 181,
+          "only_second_failed": 150,
+          "p_value": 0.09901177711109523
+        }
+      }
+    },
+    "oracle": {
+      "replicates": 1,
+      "decoders": {
+        "final_readout": {
+          "failures": 502,
+          "shots": 1000,
+          "rate": 0.502,
+          "wilson95": [
+            0.47106162688393816,
+            0.5329230655217162
+          ]
+        },
+        "spacetime_uniform": {
+          "failures": 474,
+          "shots": 1000,
+          "rate": 0.474,
+          "wilson95": [
+            0.44321022026391277,
+            0.5049887784625796
+          ]
+        },
+        "spacetime_learned": {
+          "failures": 434,
+          "shots": 1000,
+          "rate": 0.434,
+          "wilson95": [
+            0.4035912238909395,
+            0.4649139267224641
+          ]
+        }
+      },
+      "syndrome_fraction": 0.40166666666666667,
+      "learned_weights": {
+        "pair": {
+          "0:0-1": 0.300327649337602,
+          "1:0-1": 0.300327649337602,
+          "2:0-1": 0.300327649337602,
+          "3:0-1": 0.300327649337602
+        },
+        "time": {
+          "0:0": 0.300327649337602,
+          "0:1": 0.3995163212408615,
+          "1:0": 0.300327649337602,
+          "1:1": 0.3995163212408615,
+          "2:0": 0.300327649337602,
+          "2:1": 0.3995163212408615
+        },
+        "boundary": {
+          "0:0": 0.23350253807106625,
+          "0:1": 0,
+          "1:0": 0,
+          "1:1": 0,
+          "2:0": 0,
+          "2:1": 0,
+          "3:0": 0.23350253807106625,
+          "3:1": 0
+        }
+      },
+      "paired": {
+        "learned_vs_final_readout": {
+          "only_first_failed": 66,
+          "only_second_failed": 134,
+          "p_value": 1.7375869279363153e-06
+        },
+        "learned_vs_uniform": {
+          "only_first_failed": 166,
+          "only_second_failed": 206,
+          "p_value": 0.043025814704341275
+        }
+      }
+    }
+  },
+  "contrasts": {
+    "calibrated-standard:final_readout": {
+      "difference": -0.01200000000000001,
+      "newcombe95": [
+        -0.05569871135320318,
+        0.031763630031742075
+      ]
+    },
+    "calibrated-standard:spacetime_uniform": {
+      "difference": 0.04600000000000004,
+      "newcombe95": [
+        0.002182941806579332,
+        0.08956815267279156
+      ]
+    },
+    "calibrated-standard:spacetime_learned": {
+      "difference": 0.12200000000000005,
+      "newcombe95": [
+        0.0782523740838186,
+        0.165087355586492
+      ]
+    },
+    "calibrated-oracle:final_readout": {
+      "difference": 0.0020000000000000018,
+      "newcombe95": [
+        -0.0417475347110364,
+        0.04573671099620952
+      ]
+    },
+    "calibrated-oracle:spacetime_uniform": {
+      "difference": 0.05600000000000005,
+      "newcombe95": [
+        0.012174201393807434,
+        0.09952272856357766
+      ]
+    },
+    "calibrated-oracle:spacetime_learned": {
+      "difference": 0.12700000000000006,
+      "newcombe95": [
+        0.08326673746388283,
+        0.17004594952105684
+      ]
+    },
+    "standard-no_field:final_readout": {
+      "difference": 0.007000000000000006,
+      "newcombe95": [
+        -0.036747286613101275,
+        0.050709425898774134
+      ]
+    },
+    "standard-no_field:spacetime_uniform": {
+      "difference": -0.038000000000000034,
+      "newcombe95": [
+        -0.08160791127038662,
+        0.00581356183613712
+      ]
+    },
+    "standard-no_field:spacetime_learned": {
+      "difference": -0.008000000000000007,
+      "newcombe95": [
+        -0.05143724251930383,
+        0.03547996992365949
+      ]
+    }
+  },
+  "budget": {
+    "cap_usd": "20",
+    "max_jobs": 21,
+    "provider_calls_admitted": 14,
+    "actual_usd": "9.36",
+    "unsettled_jobs": 1,
+    "halted_reason": "ambiguous_submission",
+    "jobs": [
+      {
+        "label": "cal-q0-a0",
+        "job_id": "lGOlLyBmSns8hgUC",
+        "estimated_usd": "0.72",
+        "actual_usd": "0.72",
+        "status": "settled",
+        "run_status": "COMPLETED"
+      },
+      {
+        "label": "cal-q0-a1",
+        "job_id": "KfC07IX9kZccfOi2",
+        "estimated_usd": "0.72",
+        "actual_usd": "0.72",
+        "status": "settled",
+        "run_status": "COMPLETED"
+      },
+      {
+        "label": "cal-q0-a2",
+        "job_id": "y0eVaaEi9ai7dxAd",
+        "estimated_usd": "0.72",
+        "actual_usd": "0.72",
+        "status": "settled",
+        "run_status": "COMPLETED"
+      },
+      {
+        "label": "cal-q1-a0",
+        "job_id": "isytQdrGuoQ0DNSR",
+        "estimated_usd": "0.72",
+        "actual_usd": "0.72",
+        "status": "settled",
+        "run_status": "COMPLETED"
+      },
+      {
+        "label": "cal-q1-a1",
+        "job_id": "ibIP2ikp8mP1g8qA",
+        "estimated_usd": "0.72",
+        "actual_usd": "0.72",
+        "status": "settled",
+        "run_status": "COMPLETED"
+      },
+      {
+        "label": "cal-q1-a2",
+        "job_id": "doJWUADmIjajs490",
+        "estimated_usd": "0.72",
+        "actual_usd": "0.72",
+        "status": "settled",
+        "run_status": "COMPLETED"
+      },
+      {
+        "label": "cal-q2-a0",
+        "job_id": "J3UtvGEvuZQRZdNC",
+        "estimated_usd": "0.72",
+        "actual_usd": "0.72",
+        "status": "settled",
+        "run_status": "COMPLETED"
+      },
+      {
+        "label": "cal-q2-a1",
+        "job_id": "z2ahgZ9jJPobrkb1",
+        "estimated_usd": "0.72",
+        "actual_usd": "0.72",
+        "status": "settled",
+        "run_status": "COMPLETED"
+      },
+      {
+        "label": "cal-q2-a2",
+        "job_id": "WYuLtZKw7DpHBH2l",
+        "estimated_usd": "0.72",
+        "actual_usd": "0.72",
+        "status": "settled",
+        "run_status": "COMPLETED"
+      },
+      {
+        "label": "eval-no_field-r0",
+        "job_id": "NxptMtaWPQTywP3C",
+        "estimated_usd": "0.72",
+        "actual_usd": "0.72",
+        "status": "settled",
+        "run_status": "COMPLETED"
+      },
+      {
+        "label": "eval-standard-r0",
+        "job_id": "igzOm6ikqgLHPUro",
+        "estimated_usd": "0.72",
+        "actual_usd": "0.72",
+        "status": "settled",
+        "run_status": "COMPLETED"
+      },
+      {
+        "label": "eval-calibrated-r0",
+        "job_id": "5MwPAvGZ0TnPsLmQ",
+        "estimated_usd": "0.72",
+        "actual_usd": "0.72",
+        "status": "settled",
+        "run_status": "COMPLETED"
+      },
+      {
+        "label": "eval-oracle-r0",
+        "job_id": "BYOkhP7BxLHNNRhR",
+        "estimated_usd": "0.72",
+        "actual_usd": "0.72",
+        "status": "settled",
+        "run_status": "COMPLETED"
+      },
+      {
+        "label": "eval-no_field-r1",
+        "job_id": null,
+        "estimated_usd": "0.72",
+        "actual_usd": null,
+        "status": "uncertain",
+        "run_status": null
+      }
+    ]
+  },
+  "jobs": {
+    "cal-q0-a0": {
+      "job_id": "lGOlLyBmSns8hgUC",
+      "status": "COMPLETED",
+      "cost": 0.72,
+      "device": "quantum",
+      "num_qubits": 5,
+      "queue_time_ms": 17904,
+      "error": null
+    },
+    "cal-q0-a1": {
+      "job_id": "KfC07IX9kZccfOi2",
+      "status": "COMPLETED",
+      "cost": 0.72,
+      "device": "quantum",
+      "num_qubits": 5,
+      "queue_time_ms": 13173,
+      "error": null
+    },
+    "cal-q0-a2": {
+      "job_id": "y0eVaaEi9ai7dxAd",
+      "status": "COMPLETED",
+      "cost": 0.72,
+      "device": "quantum",
+      "num_qubits": 5,
+      "queue_time_ms": 12565,
+      "error": null
+    },
+    "cal-q1-a0": {
+      "job_id": "isytQdrGuoQ0DNSR",
+      "status": "COMPLETED",
+      "cost": 0.72,
+      "device": "quantum",
+      "num_qubits": 5,
+      "queue_time_ms": 8964,
+      "error": null
+    },
+    "cal-q1-a1": {
+      "job_id": "ibIP2ikp8mP1g8qA",
+      "status": "COMPLETED",
+      "cost": 0.72,
+      "device": "quantum",
+      "num_qubits": 5,
+      "queue_time_ms": 9546,
+      "error": null
+    },
+    "cal-q1-a2": {
+      "job_id": "doJWUADmIjajs490",
+      "status": "COMPLETED",
+      "cost": 0.72,
+      "device": "quantum",
+      "num_qubits": 5,
+      "queue_time_ms": 14154,
+      "error": null
+    },
+    "cal-q2-a0": {
+      "job_id": "J3UtvGEvuZQRZdNC",
+      "status": "COMPLETED",
+      "cost": 0.72,
+      "device": "quantum",
+      "num_qubits": 5,
+      "queue_time_ms": 9174,
+      "error": null
+    },
+    "cal-q2-a1": {
+      "job_id": "z2ahgZ9jJPobrkb1",
+      "status": "COMPLETED",
+      "cost": 0.72,
+      "device": "quantum",
+      "num_qubits": 5,
+      "queue_time_ms": 1387,
+      "error": null
+    },
+    "cal-q2-a2": {
+      "job_id": "WYuLtZKw7DpHBH2l",
+      "status": "COMPLETED",
+      "cost": 0.72,
+      "device": "quantum",
+      "num_qubits": 5,
+      "queue_time_ms": 9561,
+      "error": null
+    },
+    "eval-no_field-r0": {
+      "job_id": "NxptMtaWPQTywP3C",
+      "status": "COMPLETED",
+      "cost": 0.72,
+      "device": "quantum",
+      "num_qubits": 9,
+      "queue_time_ms": 3659,
+      "error": null
+    },
+    "eval-standard-r0": {
+      "job_id": "igzOm6ikqgLHPUro",
+      "status": "COMPLETED",
+      "cost": 0.72,
+      "device": "quantum",
+      "num_qubits": 9,
+      "queue_time_ms": 10027,
+      "error": null
+    },
+    "eval-calibrated-r0": {
+      "job_id": "5MwPAvGZ0TnPsLmQ",
+      "status": "COMPLETED",
+      "cost": 0.72,
+      "device": "quantum",
+      "num_qubits": 9,
+      "queue_time_ms": 4567,
+      "error": null
+    },
+    "eval-oracle-r0": {
+      "job_id": "BYOkhP7BxLHNNRhR",
+      "status": "COMPLETED",
+      "cost": 0.72,
+      "device": "quantum",
+      "num_qubits": 9,
+      "queue_time_ms": 9247,
+      "error": null
+    }
+  }
+}

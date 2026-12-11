@@ -126,6 +126,10 @@ def main():
         }
     elif not args.draft:
         raise ValueError("Full legacy evidence is required")
+    else:
+        # Never certify legacy outputs left over from an earlier run.
+        for stale in ("legacy-summary.json", "legacy-results.json.gz"):
+            (target / stale).unlink(missing_ok=True)
     (target / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False))
     (target / "cloud-verification.json").write_text(
         json.dumps(verification, indent=2, allow_nan=False)
