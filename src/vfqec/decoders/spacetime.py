@@ -236,7 +236,11 @@ class SpacetimeDecoder:
         matching = self._matching(layers, edges)
         padded = np.concatenate([events, np.zeros_like(events[:1])], axis=0)
         detectors = padded.transpose(1, 0, 2).reshape(shots, -1).astype(np.uint8)
-        detectors = detectors[:, : matching.num_nodes]  # padding layer is all zeros
+        real = layers * events.shape[2]
+        if matching.num_nodes < real:
+            raise ValueError("Matching graph lacks nodes for observed detection events")
+        # Only the all-zero padding layer may be cut away.
+        detectors = detectors[:, : matching.num_nodes]
         failed = raw_parity ^ matching.decode_batch(detectors)[:, 0]
         summary = {}
         if edges is not None:

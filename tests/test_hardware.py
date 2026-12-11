@@ -166,3 +166,76 @@ def test_reconcile_only_closes_refused_uncertain_jobs(tmp_path):
     reconcile_uncertain(guard, "x", "id-1", "NOT_ENOUGH_FUNDS")
     assert guard.halted().startswith("insufficient_funds")
     assert guard.summary()["actual_usd"] == "0"
+
+
+def test_run_stores_raw_counts_so_reanalysis_works(tmp_path):
+    from vfqec.hardware_study import reanalyze
+
+    summary = run(_root(tmp_path), timeout=10, client=FakeQPU())
+    records = json.loads((tmp_path / "records.json").read_text())
+    assert all("counts" in entry and "bits" not in entry for entry in records.values())
+    executed = json.loads((tmp_path / "executed-theta.json").read_text())
+    assert summary["calibration"]["theta"] == executed
+    again = reanalyze(tmp_path, executed)
+    for setting, values in summary["settings"].items():
+        for name, decoder in values["decoders"].items():
+            assert again["settings"][setting]["decoders"][name]["failures"] == decoder["failures"]
+
+
+def test_resume_keeps_the_executed_theta(tmp_path):
+    run(_root(tmp_path), timeout=10, client=FakeQPU(funds_jobs=12))
+    executed = json.loads((tmp_path / "executed-theta.json").read_text())
+    (tmp_path / "executed-theta.json").write_text(json.dumps([0.1, 0.2, 0.3]))
+    records = json.loads((tmp_path / "records.json").read_text())
+    assert "eval-calibrated-r0" in records
+    assert executed != [0.1, 0.2, 0.3]
+    summary = run(tmp_path, timeout=10, client=FakeQPU())
+    # The guard froze on insufficient funds, so nothing is resubmitted, and the
+    # summary reports the stored executed theta rather than the refit.
+    assert summary["calibration"]["theta"] == [0.1, 0.2, 0.3]
+    assert summary["calibration"]["theta_refit"] == pytest.approx(executed)
+
+
+def test_settle_freezes_on_unknown_charge_of_a_failed_job(tmp_path):
+    class Failing(FakeQPU):
+        def wait(self, job_id, timeout=None):
+            result = super().wait(job_id, timeout)
+            result.run_status, result.cost = "TERMINATED", None
+            return result
+
+    guard = QuantumBudgetClient(Failing(), tmp_path / "b.sqlite3", cap_usd="5", max_jobs=5)
+    job = guard.submit("x", memory_circuit([0, 0, 0], [0, 0, 0], 1), 10)
+    with pytest.raises(CampaignBudgetError, match="Unknown actual charge"):
+        guard.settle(job)
+    assert guard.halted() == "unknown_actual_cost"
+    assert guard.summary()["unsettled_jobs"] == 1
+
+
+def test_settle_keeps_a_pending_job_reserved(tmp_path):
+    class Slow(FakeQPU):
+        def wait(self, job_id, timeout=None):
+            result = super().wait(job_id, timeout)
+            result.run_status, result.cost = "RUNNING", None
+            return result
+
+    guard = QuantumBudgetClient(Slow(), tmp_path / "b.sqlite3", cap_usd="1", max_jobs=5)
+    circuit = memory_circuit([0, 0, 0], [0, 0, 0], 1)
+    guard.settle(guard.submit("a", circuit, 10))
+    assert guard.halted() is None and guard.summary()["unsettled_jobs"] == 1
+    # The pending job's 0.72 quote still counts, so a second job exceeds the USD 1 cap.
+    with pytest.raises(CampaignBudgetError, match="authorization"):
+        guard.submit("b", circuit, 10)
+
+
+def test_run_stops_cleanly_when_a_charge_is_unknown(tmp_path):
+    class NoCost(FakeQPU):
+        def wait(self, job_id, timeout=None):
+            result = super().wait(job_id, timeout)
+            if job_id == "job-3":
+                result.cost = None
+            return result
+
+    summary = run(_root(tmp_path), timeout=10, client=NoCost())
+    assert summary["budget"]["halted_reason"] == "unknown_actual_cost"
+    assert summary["settings"] == {}
+    assert (tmp_path / "summary.json").exists()

@@ -220,7 +220,9 @@ def _evaluate(memory_args, schedule, tracker, recover, rounds, seed, decoders):
     centres = []
     for t in range(rounds):
         thetas = tracker.controls(t) if tracker else np.tile(schedule(t), (2, 1))
-        centres.append(((thetas[0] + thetas[1]) / 2).tolist())
+        # The tracker's own centre: the midpoint of the clipped dither pair is biased
+        # within one dither step of the control bound.
+        centres.append((tracker.centre(t) if tracker else thetas[0]).tolist())
         record = memory.step(thetas, t, rng)
         if tracker:
             tracker.observe(t, record.counts, record.trials)

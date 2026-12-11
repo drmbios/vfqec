@@ -8,10 +8,11 @@ the end. This is equivalent to measuring the stabilizers each round and keeps th
 full syndrome history.
 
 Calibration sees only ancilla (syndrome) bits of one-round probe circuits. The
-field values are used to build circuits and for evaluation only. Because the
-injected field and its compensation are adjacent gates, a compiler may merge
-them: this tests closed-loop syndrome-only learning under real hardware noise,
-not the physical cancellation of a native error. The streaming tracker is not
+field values are used to build circuits and for evaluation only. A barrier
+separates the injected field from its compensation, but the provider's compiler
+is not visible, so it may still merge them: this tests closed-loop syndrome-only
+learning under real hardware noise, not the physical cancellation of a native
+error. The streaming tracker is not
 run here, because a cloud queue cannot feed syndromes back within a memory.
 """
 
@@ -288,7 +289,7 @@ def _client():
 
 def run(root: Path, timeout: float, client=None) -> dict:
     from vfqec.backends.campaign_budget import CampaignBudgetError
-    from vfqec.backends.qpu_budget import QuantumBudgetClient
+    from vfqec.backends.qpu_budget import TERMINAL_STATES, QuantumBudgetClient
 
     protocol = json.loads((root / "protocol.json").read_text())
     if protocol != make_protocol():
@@ -302,12 +303,16 @@ def run(root: Path, timeout: float, client=None) -> dict:
     )
     store = root / "records.json"
     records = json.loads(store.read_text()) if store.exists() else {}
+    widths = {label: circuit.num_qubits for label, circuit in jobs(protocol, [0.0] * 3)}
+
+    def final(label):
+        return records.get(label, {}).get("status") in TERMINAL_STATES
 
     def execute(plan):
         """Submit every pending job of a phase, then settle them in plan order."""
         stopped = False
         for label, circuit in plan:
-            if records.get(label, {}).get("status") == "COMPLETED" or guard.job_id(label):
+            if final(label) or guard.job_id(label):
                 continue
             try:
                 job_id = guard.submit(label, circuit, protocol["shots_per_job"])
@@ -318,9 +323,14 @@ def run(root: Path, timeout: float, client=None) -> dict:
             print(json.dumps({"event": "submitted", "label": label, "job_id": job_id}))
         for label, circuit in plan:
             job_id = guard.job_id(label)
-            if job_id is None or records.get(label, {}).get("status") == "COMPLETED":
+            if job_id is None or final(label):
                 continue
-            result = guard.settle(job_id, timeout=timeout)
+            try:
+                result = guard.settle(job_id, timeout=timeout)
+            except CampaignBudgetError as error:
+                print(json.dumps({"event": "stopped", "label": label, "reason": str(error)}))
+                stopped = True
+                break
             entry = {
                 "job_id": job_id,
                 "status": result.run_status,
@@ -331,10 +341,10 @@ def run(root: Path, timeout: float, client=None) -> dict:
                 "error": "present" if result.error_message else None,
             }
             if result.run_status == "COMPLETED":
-                table = bit_table(
-                    result.get_counts(), circuit.num_qubits, protocol["shots_per_job"]
-                )
-                entry["bits"] = table.tolist()
+                # Keep the provider's raw counts: bits are always re-derived from them.
+                counts = {str(k): v for k, v in result.get_counts().items()}
+                bit_table(counts, circuit.num_qubits, protocol["shots_per_job"])
+                entry["counts"] = counts
             records[label] = entry
             store.write_text(json.dumps(records))
             print(
@@ -351,35 +361,58 @@ def run(root: Path, timeout: float, client=None) -> dict:
             records.get(label, {}).get("status") == "COMPLETED" for label, _ in plan
         )
 
+    def bits(label):
+        return _bits(records[label], widths[label], protocol["shots_per_job"])
+
     complete = execute(jobs(protocol))
     calibration = None
     if complete:
-        costs = {
-            label: syndrome_cost(np.array(records[label]["bits"], dtype=np.uint8))
-            for label, _ in jobs(protocol)
-        }
+        costs = {label: syndrome_cost(bits(label)) for label, _ in jobs(protocol)}
         theta, fits = fit_controls(costs, protocol)
-        calibration = {"theta": theta, "fits": fits, "costs": costs}
-        execute(jobs(protocol, theta)[9:])
-    for entry in records.values():
-        if entry.get("bits") is not None:
-            entry["bits"] = np.array(entry["bits"], dtype=np.uint8)
-    summary = analyze(protocol, records, calibration) if calibration else {"settings": {}}
+        # The compensation that evaluation circuits run with is fixed at first submission.
+        theta_store = root / "executed-theta.json"
+        if theta_store.exists():
+            executed = json.loads(theta_store.read_text())
+        else:
+            executed = theta
+            theta_store.write_text(json.dumps(executed))
+        calibration = {"theta": executed, "theta_refit": theta, "fits": fits, "costs": costs}
+        if not np.allclose(theta, executed, rtol=0, atol=1e-12):
+            print(json.dumps({"event": "warning", "reason": "refit differs from executed theta"}))
+        execute(jobs(protocol, executed)[9:])
+    analysed = {
+        label: {**entry, "bits": bits(label)}
+        for label, entry in records.items()
+        if entry.get("status") == "COMPLETED"
+    }
+    summary = analyze(protocol, analysed, calibration) if calibration else {"settings": {}}
     summary["budget"] = guard.summary()
     summary["jobs"] = {
-        label: {k: v for k, v in entry.items() if k != "bits"} for label, entry in records.items()
+        label: {k: v for k, v in entry.items() if k not in ("bits", "counts")}
+        for label, entry in records.items()
     }
     (root / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False))
     return summary
 
 
+def _bits(entry: dict, width: int, shots: int) -> np.ndarray:
+    """Shot-by-qubit bits from stored provider counts (or a legacy stored bit table)."""
+    if entry.get("counts") is not None:
+        return bit_table(entry["counts"], width, shots)
+    table = np.asarray(entry["bits"], dtype=np.uint8)
+    if table.ndim != 2 or table.shape[1] != width:
+        raise ValueError("Stored bit table has the wrong width")
+    return table
+
+
 def analyze_records(protocol: dict, records: dict, executed_theta: list[float]) -> dict:
     """Rebuild every table from stored provider counts; no submission, no budget."""
     widths = {label: circuit.num_qubits for label, circuit in jobs(protocol, [0.0] * 3)}
-    records = {label: dict(entry) for label, entry in records.items()}
-    for label, entry in records.items():
-        if entry.get("counts") is not None:
-            entry["bits"] = bit_table(entry["counts"], widths[label], protocol["shots_per_job"])
+    records = {
+        label: {**entry, "bits": _bits(entry, widths[label], protocol["shots_per_job"])}
+        for label, entry in records.items()
+        if entry.get("status", "COMPLETED") == "COMPLETED"
+    }
     costs = {label: syndrome_cost(records[label]["bits"]) for label, _ in jobs(protocol)}
     theta, fits = fit_controls(costs, protocol)
     calibration = {

@@ -19,6 +19,8 @@ from vfqec.backends.campaign_budget import CampaignBudgetError, _usd
 
 HARD_CEILING_USD = Decimal("25")
 STOP_STATES = {"NOT_ENOUGH_FUNDS": "insufficient_funds", "JOBS_LIMIT_EXCEEDED": "jobs_limit"}
+# Final provider states (mirrors bluequbit.job_metadata_constants.JOB_TERMINAL_STATES).
+TERMINAL_STATES = {"COMPLETED", "FAILED_VALIDATION", "CANCELED", "TERMINATED", *STOP_STATES}
 
 
 class QuantumBudgetClient:
@@ -158,10 +160,16 @@ class QuantumBudgetClient:
         if status in STOP_STATES:
             self._check_status(job_id, status)
             return result
+        if status not in TERMINAL_STATES:
+            # Still pending (e.g. the wait timed out): keep the reserved quote counted.
+            with self._transaction() as db:
+                db.execute("UPDATE jobs SET run_status=? WHERE job_id=?", (status, job_id))
+            return result
         cost = getattr(result, "cost", None)
         try:
-            # A job that never ran may report no cost; a completed job must report one.
-            actual = _usd(cost if status == "COMPLETED" or cost is not None else 0)
+            # Only the provider's refusals are known to be free. Any other terminal job,
+            # including FAILED or CANCELED ones that may have run, must report its charge.
+            actual = _usd(cost)
         except CampaignBudgetError:
             self._halt("unknown_actual_cost")
             raise CampaignBudgetError("Unknown actual charge; campaign frozen") from None

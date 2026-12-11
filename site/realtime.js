@@ -3,6 +3,8 @@
 (async function loadRealtime() {
   const find = (id) => document.getElementById(id);
   const pc = (v, digits = 2) => `${(v * 100).toFixed(digits)}%`;
+  // relative_change is null when the reference arm has no failures.
+  const rel = (v) => (v == null ? '—' : `${v > 0 ? '+' : ''}${(v * 100).toFixed(0)}%`);
   const cell = (tr, text) => { const td = document.createElement('td'); td.textContent = text; tr.append(td); };
   const label = {
     heldout_drift: 'Drift, q=0',
@@ -18,7 +20,7 @@
     if (study.cases !== 80 || study.primary.length !== 3) throw new Error('Incomplete S1 study');
     for (const contrast of study.primary) {
       const key = contrast.id.toLowerCase();
-      find(`s1-${key}`).textContent = `${(contrast.relative_change * 100).toFixed(0)}%`;
+      find(`s1-${key}`).textContent = rel(contrast.relative_change);
       const [wins, , losses] = contrast.wins_ties_losses;
       find(`s1-${key}-note`).textContent = `${pc(contrast.mean_candidate)} vs ${pc(contrast.mean_reference)} final logical error · better in ${wins} of ${wins + losses} held-out cases · ${contrast.superiority_supported ? 'supported at the familywise level' : 'not established'}.`;
     }
@@ -26,13 +28,12 @@
     for (const contrast of [...study.primary, ...study.secondary]) {
       const tr = document.createElement('tr');
       if (contrast.role === 'primary') tr.className = 'fourier-row';
-      const change = contrast.relative_change * 100;
       [
         contrast.id,
         label[contrast.group] || contrast.group,
         `${contrast.candidate} ${pc(contrast.mean_candidate)}`,
         `${contrast.reference} ${pc(contrast.mean_reference)}`,
-        `${change > 0 ? '+' : ''}${change.toFixed(0)}%`,
+        rel(contrast.relative_change),
         contrast.conclusion,
       ].forEach((v) => cell(tr, v));
       body.append(tr);

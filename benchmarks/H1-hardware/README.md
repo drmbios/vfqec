@@ -76,8 +76,9 @@ Paired decoder comparisons on the same shots (exact McNemar test):
   probabilities sit near the estimator's breakdown point (about 0.46), so the
   learned weights are fragile. This regime is far from where QEC helps.
 - **Exact compensation was worse than no field** (28.0% vs 15.6% with majority
-  decoding). The barrier kept the field and compensation as separate rotations,
-  and every extra physical rotation adds error. On hardware, compensation must
+  decoding). A barrier separates the field from its compensation. The
+  provider's compiled circuit is not visible, but the result suggests they ran
+  as separate rotations, and every extra physical rotation adds error. On hardware, compensation must
   replace gates, not add them.
 - **No unencoded comparator was run,** so this run does not show that the code
   protects information better than a bare qubit.
@@ -91,6 +92,23 @@ Paired decoder comparisons on the same shots (exact McNemar test):
 4. Use a device whose layout fits the 3 + 2R qubits without routing.
 
 At the observed price, a run like that costs about USD 10–15.
+
+## Code fixes after the run (December 11, 2026)
+
+A later review found three defects in the runner and budget guard. None changes a
+published number:
+
+- The runner saved parsed bits, not the provider's raw counts, so a parsing bug
+  could not be corrected from stored data. The raw counts published here were
+  re-fetched from the provider at no cost. The runner now stores raw counts and
+  derives bits from them.
+- The compensation used by the `calibrated` evaluation was not stored; a resumed
+  run would report a refit instead. It is now saved when first submitted and
+  reused on resume.
+- The guard recorded USD 0 for a job that ended without a reported charge, such
+  as a failed or timed-out one. It now freezes on any unknown charge and keeps a
+  pending job's quote reserved. In this run every completed job reported its
+  charge, and the refused job was reconciled with the provider.
 
 ## Reproduce the analysis
 

@@ -32,9 +32,10 @@ primary contrasts were supported at the familywise level:
 | Drift + q=0.01 (12 cases) | streaming + learned decoding 2.61% vs periodic 5.75% (−55%, 12/12) |
 
 Negative results are reported with equal weight. Without drift, the dither makes
-streaming slightly worse than calibrating once (+21%, noninferior at 0.1 pp). A
-10-round feedback latency erases the benefit. Spacetime decoding does not help
-when syndrome measurement is noiseless. The d=3 surface code with ZZ crosstalk
+streaming slightly worse than calibrating once (+21%, noninferior at 0.1 pp). With a
+10-round feedback latency, streaming is worse than calibrating once (127 vs 68
+failures). With noiseless syndrome measurement, spacetime decoding is worse than
+spatial correction (294 vs 259). The d=3 surface code with ZZ crosstalk
 improves very little. These are lockstep-ensemble local simulations, not
 hardware-timed results.
 

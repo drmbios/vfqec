@@ -73,7 +73,7 @@ Streaming spent the same 60,000 as one calibration.
   single calibration (96 versus 259, descriptive).
 - **Surface code (exploratory, 4 cases): little benefit.** With 18 controls,
   256 shots per group and 20 rounds, tracking barely moved the control error
-  (0.179 versus 0.183 rad). Learned edges detected the ZZ correlations in 4 of 8
+  (0.180 versus 0.183 rad, corrected; see below). Learned edges detected the ZZ correlations in 4 of 8
   decodes but changed X-memory failures only from 231 to 224. ZZ crosstalk stays
   outside single-qubit control. Even the oracle has 262 failures.
 - **Distance 5 (exploratory):** spatial correction with q=0.01 fails badly
@@ -97,6 +97,18 @@ estimator (Google Quantum AI, Nature 595, 383, 2021); adaptive, time-dependent
 decoder weights (Spitz et al., Adv. Quantum Technol. 1, 1800012, 2018). This study
 contributes a bounded syndrome-only implementation and its pre-registered
 evaluation in this simulator, not new principles.
+
+## Correction (December 11, 2026)
+
+The stored streaming control trajectory (`trackers.*.centres`) was the midpoint of
+the two dithered controls after clipping to ±0.7 rad, not the tracker's centre.
+The two differ only when the centre is within one dither step (0.04 rad) of the
+bound: 107 of 31,200 stored values, each off by at most 0.02 rad. The tracker
+itself and every failure count are unaffected. The tracker's centre can be
+recovered exactly from the stored midpoint, and recomputing the evaluation-only
+RMS control error changes only the surface panel: streaming 0.1787 → 0.1801 rad
+and `streaming_frame` 0.1833 → 0.1850 rad. The published `summary.json` and raw
+results keep the original values; the code now records the tracker's centre.
 
 ## Cloud execution cross-check: bit-identical
 
