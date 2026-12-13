@@ -78,6 +78,10 @@ vfqec ai show 3f2a9c1b0d4e      # includes the full patch, terminal escapes remo
 vfqec ai approve 3f2a9c1b0d4e   # asks for confirmation; refuses to run without a terminal
 ```
 
+`--yes` skips the confirmation and the terminal check, so anything that can run
+commands as you (including an assistant with shell access) can approve with it.
+Give assistants the MCP or HTTP tools, not a shell, if approval must stay with you.
+
 Approving `restrict_key_permissions` sets mode 600 only if the file is still the one
 proposed and not a symlink. Approving a patch marks it approved and prints the
 `git apply` command for you to review and run.

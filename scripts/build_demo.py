@@ -24,6 +24,8 @@ STUDIES = (
         ),
     ),
     ("H1-hardware", "h1", ("summary.json", "protocol.json", "raw-counts.json.gz")),
+    ("Q1-mlkem", "q1", ("summary.json", "noise.png")),
+    ("Q2-pqc-families", "q2", ("summary.json",)),
 )
 
 
@@ -57,7 +59,15 @@ def main(allow_draft: bool = False) -> None:
         shutil.rmtree(OUT)
     (OUT / "data").mkdir(parents=True)
     (OUT / "reports").mkdir()
-    for name in ("index.html", "styles.css", "app.js", "research.js", "realtime.js", "favicon.svg"):
+    for name in (
+        "index.html",
+        "styles.css",
+        "app.js",
+        "research.js",
+        "realtime.js",
+        "pqc.js",
+        "favicon.svg",
+    ):
         shutil.copy2(SITE / name, OUT / name)
     for name in ("result.json", "cloud-verification.json"):
         shutil.copy2(BENCHMARK / name, OUT / "data" / name)
@@ -96,7 +106,23 @@ def main(allow_draft: bool = False) -> None:
     print(f"Built public demo: {OUT.relative_to(ROOT)}")
 
 
+def refresh_manifest(folder: str) -> None:
+    """Rewrite a study's flat {filename: sha256} manifest after regenerating its files."""
+    study = ROOT / "benchmarks" / folder
+    if folder not in {f for f, _, _ in STUDIES} or not study.is_dir():
+        raise ValueError(f"Unknown study folder: {folder}")
+    files = sorted(p for p in study.iterdir() if p.is_file() and p.name != "manifest.json")
+    manifest = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+    (study / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(f"Refreshed {len(manifest)} checksums in benchmarks/{folder}/manifest.json")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--allow-draft", action="store_true", help="Local preview only")
-    main(parser.parse_args().allow_draft)
+    parser.add_argument("--refresh-manifest", metavar="FOLDER", help="e.g. Q1-mlkem")
+    args = parser.parse_args()
+    if args.refresh_manifest:
+        refresh_manifest(args.refresh_manifest)
+    else:
+        main(args.allow_draft)

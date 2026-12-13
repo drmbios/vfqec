@@ -6,7 +6,8 @@ crypto is used. :func:`scan` walks a directory and reports
 * **certificates and keys** (PEM, DER, OpenSSH public keys), parsed with ``cryptography``:
   algorithm, size or curve, signature algorithm and expiry; and
 * **source references**: API calls and configuration strings naming RSA, ECDSA, ECDH,
-  EdDSA, X25519, finite-field DH or DSA, plus weak primitives (MD5, SHA-1, DES, RC4)
+  EdDSA, X25519, finite-field DH or DSA, plus weak primitives
+  (MD5, SHA-1, DES, RC4)  vfqec: crypto-ok
   and post-quantum algorithms already in use.
 
 Each finding carries a risk level. Public-key algorithms based on factoring or discrete
@@ -26,6 +27,7 @@ import datetime as dt
 import hashlib
 import os
 import re
+import stat
 import uuid
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -42,6 +44,9 @@ RISK_ORDER = {"info": 0, "low": 1, "medium": 2, "high": 3}
 
 SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", ".venv", "venv", "__pycache__", ".tox"}
 MAX_FILE_BYTES = 2_000_000
+# A line containing this marker (or, for a PEM block, its BEGIN line or the line
+# before) is left out of the inventory, e.g. a scanner's own rules or test fixtures.
+SUPPRESS = "vfqec: crypto-ok"
 SOURCE_SUFFIXES = {
     ".py", ".js", ".mjs", ".ts", ".tsx", ".jsx", ".go", ".rs", ".java", ".kt", ".scala",
     ".c", ".h", ".cc", ".cpp", ".hpp", ".cs", ".rb", ".php", ".swift", ".m", ".sh",
@@ -135,31 +140,36 @@ RULES = (
         _QV,
     ),
     _rule(
-        "md5",
-        "MD5",
+        "md5",  # vfqec: crypto-ok
+        "MD5",  # vfqec: crypto-ok
         "hash",
         "high",
-        r"\bMD5\b|\bmd5\b|hashlib\.md5",
+        r"\bMD5\b|\bmd5\b|hashlib\.md5",  # vfqec: crypto-ok
         "broken hash: collisions are practical today, independent of quantum computing",
     ),
     _rule(
-        "sha1",
-        "SHA-1",
+        "sha1",  # vfqec: crypto-ok
+        "SHA-1",  # vfqec: crypto-ok
         "hash",
         "high",
-        r"\bSHA-?1\b|\bsha1\b|hashlib\.sha1",
+        r"\bSHA-?1\b|\bsha1\b|hashlib\.sha1",  # vfqec: crypto-ok
         "broken for collision resistance today; never use for signatures",
     ),
     _rule(
         "des",
-        "DES/3DES",
+        "DES/3DES",  # vfqec: crypto-ok
         "symmetric",
         "high",
-        r"\b(?:3DES|TripleDES|DES-EDE3?|DES_CBC|DES-CBC)\b",
+        r"\b(?:3DES|TripleDES|DES-EDE3?|DES_CBC|DES-CBC)\b",  # vfqec: crypto-ok
         "obsolete 64-bit block cipher",
     ),
     _rule(
-        "rc4", "RC4", "symmetric", "high", r"\bRC4\b|\bARC4\b|\barcfour\b", "broken stream cipher"
+        "rc4",
+        "RC4",  # vfqec: crypto-ok
+        "symmetric",
+        "high",
+        r"\bRC4\b|\bARC4\b|\barcfour\b",  # vfqec: crypto-ok
+        "broken stream cipher",
     ),
     _rule(
         "pqc",
@@ -247,7 +257,7 @@ def _certificate_finding(path: str, cert: x509.Certificate) -> Finding:
                 "high",
                 "classical key valid past 2030, when NIST IR 8547 (draft) deprecates it",
             )
-    if "md5" in sig.lower() or "sha1" in sig.lower():
+    if "md5" in sig.lower() or "sha1" in sig.lower():  # vfqec: crypto-ok
         risk, note = "high", f"certificate signed with {sig}, a broken hash"
     return Finding(path, "certificate", primitive, family, risk, note, detail=detail)
 
@@ -261,6 +271,12 @@ _SSH_PUB = re.compile(
 def _scan_key_material(path: str, data: bytes) -> list[Finding]:
     out: list[Finding] = []
     for m in _PEM_BLOCK.finditer(data):
+        # A marker on the BEGIN line or the line before it suppresses the block.
+        line_start = data.rfind(b"\n", 0, m.start()) + 1
+        prev_start = data.rfind(b"\n", 0, max(line_start - 1, 0)) + 1
+        line_end = data.find(b"\n", m.start())
+        if SUPPRESS.encode() in data[prev_start : line_end if line_end >= 0 else len(data)]:
+            continue
         label, block = m.group(1).decode(), m.group(0)
         try:
             if label in {"CERTIFICATE", "TRUSTED CERTIFICATE", "X509 CERTIFICATE"}:
@@ -333,7 +349,7 @@ def _scan_source(path: str, text: str) -> list[Finding]:
     out: list[Finding] = []
     is_doc = Path(path).suffix.lower() in DOC_SUFFIXES
     for lineno, line in enumerate(text.splitlines(), 1):
-        if len(line) > 2000:
+        if len(line) > 2000 or SUPPRESS in line:
             continue
         for rule in RULES:
             if rule.pattern.search(line):
@@ -364,7 +380,9 @@ def scan(root: str | os.PathLike, *, include_docs: bool = True) -> list[Finding]
         if not include_docs and suffix in DOC_SUFFIXES:
             continue
         try:
-            if file.stat().st_size > MAX_FILE_BYTES:
+            st = file.lstat()
+            # Regular files only: a FIFO or device node would block read_bytes().
+            if not stat.S_ISREG(st.st_mode) or st.st_size > MAX_FILE_BYTES:
                 continue
             data = file.read_bytes()
         except OSError:

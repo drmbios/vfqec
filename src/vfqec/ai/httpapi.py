@@ -31,6 +31,8 @@ from vfqec.ai import mcp_server, state, tools
 
 MAX_BODY = 512 * 1024
 LOOPBACK = {"127.0.0.1", "::1", "localhost"}
+# Recognised (never chosen) bind addresses that mean "every interface".
+WILDCARD = {"0.0.0.0", "::"}  # nosec B104
 
 
 def new_token(scopes: tuple[str, ...]) -> str:
@@ -200,7 +202,11 @@ def serve(
     if _stored_token() is None:
         raise SystemExit("no token yet; run 'vfqec ai token' first")
     settings = state.Settings.load()
-    if host not in LOOPBACK and host not in settings.allowed_hosts:
+    if host in WILDCARD:
+        # A wildcard is a bind address, never a Host header: require a real name.
+        if not any(h.lower() not in LOOPBACK | {"[::1]"} for h in settings.allowed_hosts):
+            raise SystemExit("add this machine's DNS name with 'vfqec ai init --allowed-host'")
+    elif host not in LOOPBACK and host not in settings.allowed_hosts:
         raise SystemExit(f"add {host} (or its DNS name) to allowed_hosts in settings.json first")
     uvicorn.run(
         create_app(settings),

@@ -357,7 +357,7 @@ def test_bad_key_files_rejected():
 
 
 # A fixed 1024-bit RSA public key, so the scanner has a too-short key to flag. It is only
-# ever read as test input; nothing generates or uses a weak key.
+# ever read as test input; nothing generates or uses a weak key. vfqec: crypto-ok
 WEAK_RSA_1024_PUBLIC_KEY = """-----BEGIN PUBLIC KEY-----
 MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDrbBmyW2HkBmjFEkhDyRrdo9P/
 0+oJFThCIpv9ZkJKNK5AY9//77+/jjQJeVOtbb5B9w+n62AzZtvGMajKfaJapaOG
@@ -396,7 +396,7 @@ def sample_tree(tmp_path):
     (src / "app.py").write_text(
         "from cryptography.hazmat.primitives.asymmetric import ec\n"
         "key = ec.generate_private_key(ec.SECP384R1())\n"
-        "digest = hashlib.md5(data)\n"
+        "digest = hashlib.md5(data)\n"  # vfqec: crypto-ok (fixture)
         "kem = 'ML-KEM-768'\n"
     )
     (src / "nginx.conf").write_text("ssl_ecdh_curve X25519:prime256v1;\n")
@@ -417,7 +417,7 @@ def test_scan_finds_certificates_keys_and_code(sample_tree):
     weak = by_path["weak.pub"][0]
     assert weak.risk == "high" and weak.detail["bits"] == 1024
     app = {f.primitive for f in by_path["src/app.py"]}
-    assert {"named elliptic curve", "MD5", "post-quantum"} <= app
+    assert {"named elliptic curve", "MD5", "post-quantum"} <= app  # vfqec: crypto-ok
     conf = {f.primitive for f in by_path["src/nginx.conf"]}
     assert {"X25519/X448", "named elliptic curve"} <= conf
     assert not any(p.startswith("node_modules") for p in by_path)

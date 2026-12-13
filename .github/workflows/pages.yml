@@ -9,6 +9,8 @@ on:
       - 'benchmarks/F1-fourier/**'
       - 'benchmarks/S1-streaming/**'
       - 'benchmarks/H1-hardware/**'
+      - 'benchmarks/Q1-mlkem/**'
+      - 'benchmarks/Q2-pqc-families/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
