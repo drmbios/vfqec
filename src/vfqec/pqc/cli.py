@@ -44,7 +44,7 @@ def add_parser(commands) -> None:
 def _write_new(path: Path, data: bytes) -> None:
     """Create a new file readable only by its owner; never overwrite an existing one."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "wb") as handle:
         handle.write(data)
 
