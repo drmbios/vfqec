@@ -69,7 +69,7 @@ def get(proposal_id: str) -> dict:
 
 def patch_text(proposal_id: str) -> str:
     get(proposal_id)
-    return (_dir() / f"{proposal_id}.patch").read_text(newline="")
+    return (_dir() / f"{proposal_id}.patch").read_bytes().decode()
 
 
 def _key_target(settings, target: str):
