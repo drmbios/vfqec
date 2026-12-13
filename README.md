@@ -9,6 +9,53 @@ This is a phenomenological simulation, not a claim of a new fault-tolerant thres
 hardware performance. It includes real numerical results, an API/worker/dashboard stack,
 and explicit execution provenance. No API key is needed for local experiments.
 
+## December 2026: post-quantum families beyond Kyber (Q2)
+
+`vfqec.pqc` now stands on more than one mathematical family, so a weakness in one
+does not take everything with it:
+
+- **KEMs:** ML-KEM-768/1024 (OpenSSL), **X-Wing** (X25519 + ML-KEM-768, the IETF
+  draft hybrid) and **ML-KEM-1024 + FrodoKEM-976**, which needs both a module-lattice
+  and a plain-LWE break. All plug into the existing encrypted envelope.
+- **Signatures:** ML-DSA (FIPS 204, OpenSSL), SLH-DSA (FIPS 205, hash-only) and
+  composites that verify only if every part verifies: ML-DSA + Ed25519 for migration,
+  ML-DSA + SLH-DSA (the default) to hedge lattices with hashes.
+- **LMS/HSS verification** (RFC 8554, SP 800-208) for firmware-style signatures. There
+  is deliberately no LMS signer: stateful signing belongs in hardware.
+- **`vfqec pqc scan`**, a crypto inventory: it finds RSA, ECDSA, ECDH, EdDSA, X25519,
+  DH and DSA in code, configs, certificates and keys, flags classical certificates valid
+  past 2030 and weak hashes or ciphers, and writes JSON or a CycloneDX 1.6 CBOM. It can
+  fail a CI job with `--fail-on`.
+
+```bash
+vfqec pqc keygen bob --kem xwing            # or mlkem1024+frodo976
+vfqec pqc sign-keygen alice                 # ML-DSA-65 + SLH-DSA-SHAKE-128f
+vfqec pqc sign --key alice.sk release.tar.gz
+vfqec pqc verify --key alice.vk release.tar.gz
+vfqec pqc scan . --format cbom --output cbom.json --fail-on high
+vfqec pqc bench                             # the Q2 size and speed study
+```
+
+| | Public key | Ciphertext or signature file |
+|---|--:|--:|
+| X-Wing | 1,216 B | 1,120 B |
+| ML-KEM-1024 + FrodoKEM-976 | 17,200 B | 17,360 B |
+| ML-DSA-65 + Ed25519 | 1,984 B | 3,379 B |
+| ML-DSA-65 + SLH-DSA-SHAKE-128f | 1,984 B | 20,403 B |
+
+Every new algorithm is checked against official vectors: NIST ACVP for ML-DSA, SLH-DSA
+and LMS, the FrodoKEM reference KATs, and the X-Wing draft's vectors. FrodoKEM, SLH-DSA
+and LMS are VFQEC's own readable references and are not constant-time; see
+[SECURITY.md](SECURITY.md). Classic McEliece is not included because no vetted,
+self-contained Python binding was found; that is open for later.
+
+This work was prompted by the November and December 2026 lattice and elliptic-curve
+news. Q2 lists what was confirmed in primary sources and what was not; nothing here is
+cryptanalysis or attack tooling.
+
+[Q2 study and family status](benchmarks/Q2-pqc-families/README.md) ·
+[Vector provenance](tests/data/acvp/README.md)
+
 ## December 2026: post-quantum encryption with ML-KEM (Kyber)
 
 `vfqec.pqc` adds post-quantum public-key encryption built only from standard,

@@ -2,18 +2,20 @@
 
 This is a KEM/DEM construction in the style of HPKE base mode (RFC 9180):
 
-1. ML-KEM (FIPS 203) encapsulates a fresh 32-byte shared secret to the recipient.
+1. A post-quantum KEM from :mod:`vfqec.pqc.kem` (ML-KEM, X-Wing, or ML-KEM-1024 with
+   FrodoKEM-976) encapsulates a fresh 32-byte shared secret to the recipient.
 2. HKDF-SHA256 derives a one-time AEAD key and nonce from that secret, bound to the
    envelope header, the recipient's public key and the KEM ciphertext.
 3. AES-256-GCM (default) or ChaCha20-Poly1305 encrypts and authenticates the data.
 
-All primitives come from ``cryptography`` (OpenSSL). Nothing here is a new cipher, and
-ML-KEM's parameters are the standard ones. Because every message gets a fresh KEM
+ML-KEM, X25519, HKDF and the AEADs come from ``cryptography`` (OpenSSL); FrodoKEM's
+half of the conservative suite is VFQEC's KAT-checked reference. Nothing here is a new
+cipher, and every parameter set is a standard one. Because every message gets a fresh KEM
 secret, the derived key and nonce are never reused.
 
 Envelope layout (all lengths fixed by the suite)::
 
-    "VFQK" | version (1) | suite id (1) | ML-KEM ciphertext | AEAD ciphertext + tag
+    "VFQK" | version (1) | suite id (1) | KEM ciphertext | AEAD ciphertext + tag
 """
 
 from __future__ import annotations
@@ -22,10 +24,11 @@ import hashlib
 from dataclasses import dataclass
 
 from cryptography.exceptions import InvalidTag
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import mlkem
+from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM, ChaCha20Poly1305
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+
+from vfqec.pqc.kem import KEM_BY_CODE, KEMS
 
 MAGIC = b"VFQK"
 VERSION = 1
@@ -33,25 +36,9 @@ KEY_LABEL = b"vfqec-pqc-v1 aead key+nonce"
 MAX_PLAINTEXT = (1 << 31) - 1  # limit of the cryptography AEAD interface
 
 
-@dataclass(frozen=True)
-class KemLevel:
-    name: str
-    code: int
-    private_cls: type
-    public_cls: type
-    ek_bytes: int
-    ct_bytes: int
-
-
-LEVELS = {
-    "ML-KEM-768": KemLevel(
-        "ML-KEM-768", 1, mlkem.MLKEM768PrivateKey, mlkem.MLKEM768PublicKey, 1184, 1088
-    ),
-    "ML-KEM-1024": KemLevel(
-        "ML-KEM-1024", 2, mlkem.MLKEM1024PrivateKey, mlkem.MLKEM1024PublicKey, 1568, 1568
-    ),
-}
-_LEVEL_BY_CODE = {lv.code: lv for lv in LEVELS.values()}
+# Every KEM in vfqec.pqc.kem, keyed by name; its wire code is stored in keys and suites.
+LEVELS = KEMS
+_LEVEL_BY_CODE = KEM_BY_CODE
 
 
 @dataclass(frozen=True)
@@ -72,6 +59,10 @@ SUITES = {
         Suite(2, "ML-KEM-1024", "AES-256-GCM"),
         Suite(3, "ML-KEM-768", "ChaCha20-Poly1305"),
         Suite(4, "ML-KEM-1024", "ChaCha20-Poly1305"),
+        Suite(5, "X-Wing", "AES-256-GCM"),
+        Suite(6, "X-Wing", "ChaCha20-Poly1305"),
+        Suite(7, "ML-KEM-1024+FrodoKEM-976", "AES-256-GCM"),
+        Suite(8, "ML-KEM-1024+FrodoKEM-976", "ChaCha20-Poly1305"),
     )
 }
 AEADS = ("AES-256-GCM", "ChaCha20-Poly1305")
@@ -91,14 +82,12 @@ def find_suite(level: str, aead: str = "AES-256-GCM") -> Suite:
 
 
 class PublicKey:
-    """A recipient's ML-KEM encapsulation key."""
+    """A recipient's encapsulation key for one of the KEMs in :data:`LEVELS`."""
 
     def __init__(self, level: str, encapsulation_key: bytes):
         self.level = LEVELS[level]
-        if len(encapsulation_key) != self.level.ek_bytes:
-            raise ValueError("wrong encapsulation key length")
-        # from_public_bytes performs the FIPS 203 modulus check.
-        self._key = self.level.public_cls.from_public_bytes(encapsulation_key)
+        # Checks the length and, for every ML-KEM part, the FIPS 203 modulus check.
+        self.level.check_public_key(encapsulation_key)
         self.raw = encapsulation_key
 
     def fingerprint(self) -> str:
@@ -114,43 +103,41 @@ class PublicKey:
             raise ValueError("not a vfqec public key")
         level = _LEVEL_BY_CODE.get(data[6])
         if level is None:
-            raise ValueError("unknown ML-KEM level")
+            raise ValueError("unknown KEM")
         return cls(level.name, data[7:])
 
 
 class PrivateKey:
-    """A recipient's ML-KEM decapsulation key, stored as its 64-byte FIPS 203 seed."""
+    """A recipient's decapsulation key, stored as the KEM's secret seed.
+
+    For ML-KEM that is the 64-byte FIPS 203 seed d || z; for X-Wing the 32-byte seed of
+    the draft; for ML-KEM-1024+FrodoKEM-976 both halves' seeds.
+    """
 
     def __init__(self, level: str, seed: bytes):
         self.level = LEVELS[level]
-        if len(seed) != 64:
-            raise ValueError("seed must be 64 bytes")
-        self._key = self.level.private_cls.from_seed_bytes(seed)
+        if len(seed) != self.level.seed_bytes:
+            raise ValueError(f"seed must be {self.level.seed_bytes} bytes")
         self._seed = seed
+        self._public = PublicKey(level, self.level.public_key(seed))
 
     @classmethod
     def generate(cls, level: str = "ML-KEM-768") -> PrivateKey:
-        key = LEVELS[level].private_cls.generate()
-        seed = key.private_bytes(
-            serialization.Encoding.Raw,
-            serialization.PrivateFormat.Raw,
-            serialization.NoEncryption(),
-        )
-        return cls(level, seed)
+        return cls(level, LEVELS[level].generate_seed())
 
     def public_key(self) -> PublicKey:
-        return PublicKey(self.level.name, self._key.public_key().public_bytes_raw())
+        return self._public
 
     def to_bytes(self) -> bytes:
         return MAGIC + b"S" + bytes([VERSION, self.level.code]) + self._seed
 
     @classmethod
     def from_bytes(cls, data: bytes) -> PrivateKey:
-        if len(data) != 71 or data[:5] != MAGIC + b"S" or data[5] != VERSION:
+        if len(data) < 7 or data[:5] != MAGIC + b"S" or data[5] != VERSION:
             raise ValueError("not a vfqec private key")
         level = _LEVEL_BY_CODE.get(data[6])
         if level is None:
-            raise ValueError("unknown ML-KEM level")
+            raise ValueError("unknown KEM")
         return cls(level.name, data[7:])
 
     def __repr__(self) -> str:
@@ -175,7 +162,7 @@ def encrypt(
         raise ValueError("plaintext too large for one envelope")
     suite = find_suite(recipient.level.name, aead)
     header = MAGIC + bytes([VERSION, suite.suite_id])
-    shared, kem_ct = recipient._key.encapsulate()
+    shared, kem_ct = recipient.level.encapsulate(recipient.raw)
     key, nonce = _schedule(shared, header, recipient.raw, kem_ct)
     body = _aead(suite.aead, key).encrypt(nonce, plaintext, header + aad)
     return header + kem_ct + body
@@ -201,9 +188,9 @@ def decrypt(recipient: PrivateKey, envelope: bytes, aad: bytes = b"") -> bytes:
     body = envelope[HEADER_BYTES + level.ct_bytes :]
     if len(kem_ct) != level.ct_bytes or len(body) < TAG_BYTES:
         raise DecryptionError("truncated envelope")
-    # A tampered KEM ciphertext yields ML-KEM's implicit-rejection key, so the AEAD
+    # A tampered KEM ciphertext yields the KEMs' implicit-rejection keys, so the AEAD
     # tag check below fails instead of decapsulation raising.
-    shared = recipient._key.decapsulate(kem_ct)
+    shared = recipient.level.decapsulate(recipient._seed, kem_ct)
     key, nonce = _schedule(shared, header, recipient.public_key().raw, kem_ct)
     try:
         return _aead(suite.aead, key).decrypt(nonce, body, header + aad)

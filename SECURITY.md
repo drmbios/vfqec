@@ -32,6 +32,18 @@ insecure by design. Python cannot reliably erase key material from memory, and k
 files are stored unencrypted with mode 600, so protect the machine that holds them.
 The envelope format has not had an independent audit.
 
+The post-quantum families follow the same rule. ML-KEM, ML-DSA, X25519, Ed25519 and
+the AEADs always come from OpenSSL. `vfqec.pqc.frodokem`, `vfqec.pqc.slhdsa` and
+`vfqec.pqc.lms` are readable references checked against official vectors; they are
+not constant-time and have not been audited. FrodoKEM is only used combined with
+OpenSSL's ML-KEM-1024, so that suite is at least as strong as ML-KEM-1024 alone.
+SLH-DSA signing runs in the reference, so prefer `ML-DSA-65+Ed25519` or plain ML-DSA
+where signing happens on a shared or hostile machine. The composite signature and KEM
+formats are VFQEC's own and are not wire-compatible with IETF composite drafts.
+`vfqec.pqc.drbg` is NIST's KAT generator and must never produce real keys. `vfqec pqc
+scan` reads files and parses keys only to report their type; it never prints key
+material, but its JSON output names file paths, so treat reports as internal.
+
 ## Automated checks
 
 - GitHub secret scanning and push protection guard supported credential types.

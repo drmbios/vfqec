@@ -12,3 +12,23 @@ repository, `gen-val/json-files/<name>/internalProjection.json`:
 
 `tests/test_pqc.py` runs every case against `vfqec.pqc.mlkem`, and the 768/1024
 key-generation cases against OpenSSL as well.
+
+## ML-DSA, SLH-DSA and LMS (added for the post-quantum families)
+
+Same source and commit. These files are **subsets**: whole test cases copied unchanged,
+fewer of them, with fields the tests never read (secret keys in verification groups)
+dropped. `scripts/pqc_vectors.py` rebuilds them byte for byte from a checkout.
+
+| File | Kept | Original `internalProjection.json` SHA-256 |
+|---|---|---|
+| `ML-DSA-keyGen-FIPS204` | all 75 cases | `d4f2771fcb883f8cb77503b6e10416b0e2d4f7c20f5cd4998fa387a3b8ac9c8c` |
+| `ML-DSA-sigVer-FIPS204` | 72: three valid and three invalid per group, every interface | `4854f7925098fab1a5d934ad9d18c7173588257fded326749977630d5fe9173a` |
+| `SLH-DSA-keyGen-FIPS205` | 66: every case for the fast sets, one per small set | `37e3005b8c9592ea602157e46eb7d9cd17d95455b9c5fc0c1a1a4726609c8592` |
+| `SLH-DSA-sigVer-FIPS205` | 60: all 12 parameter sets, pure, pre-hash and internal | `fc63f0985992bad1e68d24a74b3eec2b82199b4a94b06ba7195b61c44ec092d0` |
+| `SLH-DSA-sigGen-FIPS205` | 8: the 128f sets, deterministic and hedged | `88ebee9d9aa95a38cd4ecf6c0bb63668782c3af9a931acbcd6364f86e6693347` |
+| `LMS-keyGen-1.0` | all 9 cases | `41dd7cbb0d300282b57cfc3f3eeb9a4709feb6a17fa60f21713d5609531aefeb` |
+| `LMS-sigVer-1.0` | all 8 cases | `298bf08f3dab576483b731dc58a4feab18b93e1e741bc6192133285962cf77dd` |
+
+`tests/test_pqc_families.py` checks ML-DSA key generation and verification against
+OpenSSL (pure, pre-hash, internal and external-mu interfaces) and SLH-DSA and LMS
+against VFQEC's references.
