@@ -85,10 +85,13 @@ def acvp(root: Path) -> list[dict]:
 
 
 def frodo(root: Path, per_file: int = 3) -> list[dict]:
-    """Keep each KAT's seed and shared secret, and SHA-256 digests of pk, sk and ct."""
+    """Keep each KAT's seed and shared secret, and SHA-256 digests of pk, sk and ct.
+
+    Only the SHAKE variants: VFQEC implements FrodoKEM-*-SHAKE, not the AES variants.
+    """
     sources = []
     cases = {}
-    for path in sorted((root / "FrodoKEM" / "KAT").glob("PQCkemKAT_*.rsp")):
+    for path in sorted((root / "FrodoKEM" / "KAT").glob("PQCkemKAT_*_shake.rsp")):
         lines = path.read_text().splitlines()
         variant = lines[0].lstrip("# ").strip()
         records, current = [], {}

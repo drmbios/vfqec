@@ -8,6 +8,8 @@ structure that the 2026 "galactic" quantum algorithm for module lattices exploit
 This module follows the FrodoKEM specification (the salted version submitted to ISO,
 as in https://github.com/microsoft/PQCrypto-LWEKE) step by step, vectorised with numpy.
 It is checked against the official known-answer tests in ``tests/test_pqc_families.py``.
+Only the SHAKE variants are implemented: the AES variants exist for hardware AES
+acceleration, which pure Python cannot use, and they offer the same security levels.
 
 It is **not** constant-time and Python cannot erase secrets from memory. VFQEC only uses
 it inside :mod:`vfqec.pqc.kem`'s ``ML-KEM-1024+FrodoKEM-976`` combination, where the
@@ -22,7 +24,6 @@ import os
 from dataclasses import dataclass, field
 
 import numpy as np
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 NBAR = 8
 MBAR = 8
@@ -40,7 +41,7 @@ class FrodoParams:
     b: int
     shake_bits: int  # 128 for FrodoKEM-640, 256 otherwise
     sec_bytes: int  # len_mu = len_s = len_k = len_pkh = len_ss, in bytes
-    matrix_gen: str  # "AES" or "SHAKE"
+    matrix_gen: str  # always "SHAKE" here
     error_cdf_table: tuple[int, ...] = field(repr=False)
 
     @property
@@ -86,7 +87,7 @@ _CHI_1344 = _cdf((18286, 14320, 6876, 2023, 364, 40, 2))
 
 PARAMETER_SETS = {
     p.name: p
-    for gen in ("AES", "SHAKE")
+    for gen in ("SHAKE",)
     for p in (
         FrodoParams(f"FrodoKEM-640-{gen}", 640, 15, 2, 128, 16, gen, _CHI_640),
         FrodoParams(f"FrodoKEM-976-{gen}", 976, 16, 3, 256, 24, gen, _CHI_976),
@@ -101,19 +102,12 @@ def _shake(p: FrodoParams, data: bytes, length: int) -> bytes:
 
 
 def gen_a(p: FrodoParams, seed_a: bytes) -> np.ndarray:
-    """Expand the public matrix A (specification Algorithms 7 and 8)."""
+    """Expand the public matrix A with SHAKE128 (specification Algorithm 8)."""
     n = p.n
-    if p.matrix_gen == "AES":
-        blocks = np.zeros((n, n // 8, 8), dtype="<u2")
-        blocks[:, :, 0] = np.arange(n, dtype="<u2")[:, None]
-        blocks[:, :, 1] = np.arange(0, n, 8, dtype="<u2")[None, :]
-        # FrodoKEM spec: A is AES-128 applied block-wise to public counters (a PRF, not data).
-        enc = Cipher(algorithms.AES(seed_a), modes.ECB()).encryptor()  # nosec B305
-        out = enc.update(blocks.tobytes()) + enc.finalize()
-        a = np.frombuffer(out, dtype="<u2").reshape(n, n)
-    else:
-        rows = [hashlib.shake_128(i.to_bytes(2, "little") + seed_a).digest(2 * n) for i in range(n)]
-        a = np.frombuffer(b"".join(rows), dtype="<u2").reshape(n, n)
+    if p.matrix_gen != "SHAKE":
+        raise ValueError("only FrodoKEM-*-SHAKE is implemented")
+    rows = [hashlib.shake_128(i.to_bytes(2, "little") + seed_a).digest(2 * n) for i in range(n)]
+    a = np.frombuffer(b"".join(rows), dtype="<u2").reshape(n, n)
     return a.astype(np.int64) & (p.q - 1)
 
 

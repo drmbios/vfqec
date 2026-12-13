@@ -356,13 +356,24 @@ def test_bad_key_files_rejected():
 # --- Crypto inventory -------------------------------------------------------------------
 
 
+# A fixed 1024-bit RSA public key, so the scanner has a too-short key to flag. It is only
+# ever read as test input; nothing generates or uses a weak key.
+WEAK_RSA_1024_PUBLIC_KEY = """-----BEGIN PUBLIC KEY-----
+MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDrbBmyW2HkBmjFEkhDyRrdo9P/
+0+oJFThCIpv9ZkJKNK5AY9//77+/jjQJeVOtbb5B9w+n62AzZtvGMajKfaJapaOG
+niZQHizuAOpcwtKAE8aQA8lGrMLr1Wj45dAwK6fNjUqaVUZhIj04eU81/BUa23rJ
+rFCQo1ogG6dEkKwBkQIDAQAB
+-----END PUBLIC KEY-----
+"""
+
+
 @pytest.fixture
 def sample_tree(tmp_path):
     import datetime as dt
 
     from cryptography import x509
     from cryptography.hazmat.primitives import hashes, serialization
-    from cryptography.hazmat.primitives.asymmetric import ec, rsa
+    from cryptography.hazmat.primitives.asymmetric import ec
     from cryptography.x509.oid import NameOID
 
     key = ec.generate_private_key(ec.SECP256R1())
@@ -379,12 +390,7 @@ def sample_tree(tmp_path):
         .sign(key, hashes.SHA256())
     )
     (tmp_path / "cert.pem").write_bytes(cert.public_bytes(serialization.Encoding.PEM))
-    weak = rsa.generate_private_key(65537, 1024).public_key()
-    (tmp_path / "weak.pub").write_bytes(
-        weak.public_bytes(
-            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
-        )
-    )
+    (tmp_path / "weak.pub").write_text(WEAK_RSA_1024_PUBLIC_KEY)
     src = tmp_path / "src"
     src.mkdir()
     (src / "app.py").write_text(

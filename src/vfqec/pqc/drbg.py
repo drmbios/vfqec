@@ -22,9 +22,9 @@ class KatDrbg:
     def _block(self) -> bytes:
         counter = (int.from_bytes(self._v, "big") + 1) % (1 << 128)
         self._v = counter.to_bytes(16, "big")
-        # One AES block per call is the CTR_DRBG definition, not ECB encryption of data.
-        enc = Cipher(algorithms.AES(self._key), modes.ECB()).encryptor()  # nosec B305
-        return enc.update(self._v) + enc.finalize()
+        # AES_K(V) for one block: the first CTR keystream block with V as the counter.
+        enc = Cipher(algorithms.AES(self._key), modes.CTR(self._v)).encryptor()
+        return enc.update(bytes(16)) + enc.finalize()
 
     def _update(self, provided: bytes | None) -> None:
         temp = b"".join(self._block() for _ in range(3))
