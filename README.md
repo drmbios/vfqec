@@ -24,7 +24,7 @@ This is a KEM/DEM design in the style of HPKE base mode. No new cipher is invent
 ML-KEM's parameters are the standard ones.
 
 ```bash
-vfqec pqc keygen alice                      # alice.pub, alice.key (mode 600)
+vfqec pqc keygen alice                      # alice.pub, alice.key (both mode 600)
 vfqec pqc encrypt --to alice.pub notes.txt notes.vfqk
 vfqec pqc decrypt --key alice.key notes.vfqk notes.txt
 vfqec pqc selftest                          # OpenSSL vs reference, tamper checks

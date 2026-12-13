@@ -41,9 +41,10 @@ def add_parser(commands) -> None:
     study.add_argument("--quick", action="store_true", help="Small smoke run")
 
 
-def _write_new(path: Path, data: bytes, mode: int) -> None:
+def _write_new(path: Path, data: bytes) -> None:
+    """Create a new file readable only by its owner; never overwrite an existing one."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, mode)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
     with os.fdopen(fd, "wb") as handle:
         handle.write(data)
 
@@ -91,14 +92,14 @@ def run(args: argparse.Namespace) -> None:
     if args.pqc_command == "keygen":
         key = hybrid.PrivateKey.generate(f"ML-KEM-{args.level}")
         pub = key.public_key()
-        _write_new(args.name.with_suffix(".key"), key.to_bytes(), 0o600)
-        _write_new(args.name.with_suffix(".pub"), pub.to_bytes(), 0o644)
+        _write_new(args.name.with_suffix(".key"), key.to_bytes())
+        _write_new(args.name.with_suffix(".pub"), pub.to_bytes())
         print(json.dumps({"level": pub.level.name, "fingerprint": pub.fingerprint()}))
     elif args.pqc_command == "encrypt":
         pub = hybrid.PublicKey.from_bytes(args.to.read_bytes())
         aead = "AES-256-GCM" if args.aead == "aes" else "ChaCha20-Poly1305"
         env = hybrid.encrypt(pub, args.input.read_bytes(), args.aad.encode(), aead)
-        _write_new(args.output, env, 0o644)
+        _write_new(args.output, env)
         print(json.dumps({"suite": hybrid.parse_header(env).name, "bytes": len(env)}))
     elif args.pqc_command == "decrypt":
         key = hybrid.PrivateKey.from_bytes(args.key.read_bytes())
@@ -106,7 +107,7 @@ def run(args: argparse.Namespace) -> None:
             data = hybrid.decrypt(key, args.input.read_bytes(), args.aad.encode())
         except hybrid.DecryptionError:
             sys.exit("decryption failed: wrong key, wrong context, or tampered data")
-        _write_new(args.output, data, 0o600)
+        _write_new(args.output, data)
         print(json.dumps({"bytes": len(data)}))
     elif args.pqc_command == "fingerprint":
         print(hybrid.PublicKey.from_bytes(args.public_key.read_bytes()).fingerprint())

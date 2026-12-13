@@ -223,7 +223,8 @@ def test_cli_round_trip(tmp_path, monkeypatch):
 
     (tmp_path / "msg.txt").write_bytes(b"hello from the post-quantum side")
     run("keygen", str(tmp_path / "alice"), "--level", "1024")
-    assert stat.S_IMODE((tmp_path / "alice.key").stat().st_mode) == 0o600
+    for name in ("alice.key", "alice.pub"):
+        assert stat.S_IMODE((tmp_path / name).stat().st_mode) == 0o600
     with pytest.raises(FileExistsError):
         run("keygen", str(tmp_path / "alice"))
     run(
