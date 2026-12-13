@@ -10,6 +10,9 @@ seconds). Numbers are medians on one machine, so compare rows, not absolute time
 Rows marked **reference** are VFQEC's readable pure-Python code (FrodoKEM, SLH-DSA)
 and are much slower than an optimized C implementation would be. Their sizes are exact.
 
+The site build checks `manifest.json` (SHA-256 of each file here). After regenerating,
+refresh it: `python scripts/build_demo.py --refresh-manifest Q2-pqc-families`.
+
 ## Results
 
 See [table.md](table.md) for the full table and [summary.json](summary.json) for the
@@ -60,7 +63,10 @@ NIST IR 8547 (initial public draft): classical public-key algorithms deprecated 
 
 - The FrodoKEM, SLH-DSA, LMS and ML-KEM references are not constant-time. FrodoKEM only
   ever runs combined with OpenSSL's ML-KEM-1024 in `vfqec.pqc.hybrid`, so the combined
-  secret stays protected by ML-KEM if FrodoKEM's code leaks timing.
+  secret stays protected by ML-KEM if FrodoKEM's code leaks timing. SLH-DSA signing
+  also runs in the reference. In the default `mldsa65+slhdsa128f` signature a forgery
+  still needs OpenSSL's ML-DSA-65 half too, but standalone SLH-DSA keys
+  (`--alg slhdsa128s|slhdsa128f|slhdsa256f`) have no such backstop against timing leaks.
 - RSA-3072 key generation varies widely between runs because it searches for primes.
 - ECDSA signatures are DER-encoded and vary between 70 and 72 bytes; the table gives
   the maximum.

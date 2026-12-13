@@ -67,3 +67,6 @@ vfqec pqc study --quick --output results/q1    # smoke run
 ```
 
 Files: `summary.json` (all numbers, histograms and timings), `table.md`, `noise.png`.
+
+The site build checks `manifest.json` (SHA-256 of each file here). After regenerating,
+refresh it: `python scripts/build_demo.py --refresh-manifest Q1-mlkem`.

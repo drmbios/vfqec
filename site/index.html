@@ -6,19 +6,20 @@
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0e272b">
-  <meta name="description" content="Syndrome-only virtual-field quantum error correction: real-time drift tracking, learned spacetime decoding, a first quantum-hardware run, and a replay of the verified BlueQubit E1 experiment.">
+  <meta name="description" content="Post-quantum cryptography measured (ML-KEM noise, PQC families) and syndrome-only virtual-field quantum error correction: real-time drift tracking, learned spacetime decoding, a first quantum-hardware run, and a replay of the verified BlueQubit E1 experiment.">
   <title>VFQEC — Learn the error. Keep the memory.</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
   <script src="./research.js" defer></script>
   <script src="./realtime.js" defer></script>
+  <script src="./pqc.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#lab">Skip to experiment</a>
 <header class="header wrap">
   <a class="brand" href="#" aria-label="VFQEC home"><span class="brand-mark">↗</span>VFQEC<span class="brand-description">VIRTUAL-FIELD QEC</span></a>
-  <nav aria-label="Main navigation"><a href="#realtime">Real-time QEC</a><a href="#research">F1 research</a><a href="#lab">E1 replay</a><a class="repo-link" href="https://github.com/drmbios/vfqec">GitHub <span aria-hidden="true">↗</span></a></nav>
+  <nav aria-label="Main navigation"><a href="#pqc">Post-quantum</a><a href="#realtime">Real-time QEC</a><a href="#research">F1 research</a><a href="#lab">E1 replay</a><a class="repo-link" href="https://github.com/drmbios/vfqec">GitHub <span aria-hidden="true">↗</span></a></nav>
 </header>
 <main>
   <section class="hero wrap" aria-labelledby="hero-title">
@@ -79,6 +80,31 @@
       </article>
     </div>
     <div class="experiment-note"><span class="info-icon">i</span><p>One seed, one noise model. The 11× comparison describes the final observed counts, not a guaranteed improvement. Round readouts share simulated trajectories; uncertainty intervals are per point. No hardware performance or fault-tolerant threshold is claimed.</p></div>
+  </section>
+  <section id="pqc" class="research-section wrap" aria-labelledby="pqc-title">
+    <div class="section-heading"><div><p class="eyebrow">NEW / Q1 + Q2 · DECEMBER 2026</p><h2 id="pqc-title">Post-quantum, measured.</h2></div><p>ML-KEM read as error correction.<br>Every PQC family side by side.</p></div>
+    <p class="research-lead">ML-KEM (FIPS 203, the standardized Kyber) hides each message bit in noise and decodes it by rounding, the same question this lab asks of a syndrome decoder: how far is the error from the decision boundary? Q1 models and measures that noise. Q2 measures what it costs to stand on a different mathematical family if one weakens.</p>
+    <p id="pqc-status" role="status">Loading the Q1 and Q2 studies…</p>
+    <div class="research-metrics">
+      <article><span>Q1 · DECRYPTION FAILURE</span><strong id="q1-metric">—</strong><p id="q1-metric-note">Modeled ML-KEM-768 failure rate against FIPS 203.</p></article>
+      <article><span>Q2 · HYBRID KEM</span><strong id="q2-metric">—</strong><p id="q2-metric-note">Extra bytes for X-Wing over ML-KEM-768.</p></article>
+      <article><span>Q2 · CONSERVATIVE KEM</span><strong id="q2-frodo">—</strong><p id="q2-frodo-note">Cost of not relying on structured lattices.</p></article>
+    </div>
+    <div class="table-scroll"><table class="research-table"><thead><tr><th>Parameter set</th><th>Noise std (model / measured)</th><th>Largest noise seen</th><th>Bit errors / coefficients</th><th>Message failure</th></tr></thead><tbody id="q1-rows"></tbody></table></div>
+    <p class="micro-copy">2,000 encryptions (512,000 coefficients) per row. Grey rows are deliberately insecure toy sets with raised noise, used to test the model where failures are observable; brackets are 95% Wilson intervals. 512,000 coefficients cannot observe a 2<sup>−165</sup> event, so the real-set rates rest on the model.</p>
+    <details class="research-figure"><summary>View the Q1 noise figure</summary><img src="./q1/noise.png" alt="Measured ML-KEM coefficient noise against the decision threshold, and toy-set failure rates against the model" loading="lazy"></details>
+    <h3 class="pqc-subhead">Key exchange and KEMs</h3>
+    <div class="table-scroll"><table class="research-table"><thead><tr><th>Algorithm</th><th>Family</th><th>Implementation</th><th>Public key</th><th>Ciphertext</th><th>Encaps</th><th>Decaps</th></tr></thead><tbody id="q2-kems"></tbody></table></div>
+    <h3 class="pqc-subhead">Signatures</h3>
+    <div class="table-scroll"><table class="research-table"><thead><tr><th>Algorithm</th><th>Family</th><th>Implementation</th><th>Public key</th><th>Signature</th><th>Sign</th><th>Verify</th></tr></thead><tbody id="q2-signatures"></tbody></table></div>
+    <p id="q2-env" class="micro-copy"></p>
+    <div class="table-scroll"><table class="research-table"><thead><tr><th>Assumption family</th><th>Status (checked 2026-12-13)</th></tr></thead><tbody id="q2-families"></tbody></table></div>
+    <div class="research-caveat"><strong>What this is and is not.</strong><p>ML-KEM, X25519, ML-DSA, Ed25519 and the AEADs run in OpenSSL through <code>cryptography</code>. FrodoKEM and SLH-DSA run in VFQEC's readable reference code, checked against NIST ACVP and KAT vectors but not constant-time. For encryption, FrodoKEM only runs combined with OpenSSL's ML-KEM-1024. The default signature pairs SLH-DSA with OpenSSL's ML-DSA-65, so a forgery needs both halves; standalone SLH-DSA keys (<code>--alg slhdsa…</code>) have no such backstop. Nothing here is a new cipher.</p></div>
+    <div class="research-explorer">
+      <div><p class="eyebrow">AI MONITORING · VFQEC AI</p><h3>Let an assistant watch, never act alone.</h3><p><code>vfqec ai</code> gives an AI assistant a read-only window into a machine over MCP (local or HTTP with a token): self-tests, key permissions, pinned dependencies, a signed install manifest and a crypto inventory. It can queue a fix; a person approves it at the terminal.</p></div>
+      <div><p class="micro-copy">Tools see configured directories by label only, never file contents. Every call is logged in a hash-chained audit log that can be signed with a post-quantum key. Webhook alerts can be HMAC-signed. Patches are never applied by VFQEC: approving one prints the command for the person to review and run.</p><div class="research-links"><a href="https://github.com/drmbios/vfqec/blob/main/examples/ai/README.md">Connect an assistant ↗</a></div></div>
+    </div>
+    <div class="research-links"><a href="./q1/summary.json">Q1 summary ↗</a><a href="./q2/summary.json">Q2 summary ↗</a><a href="https://github.com/drmbios/vfqec/blob/main/benchmarks/Q2-pqc-families/README.md">Read the Q2 study ↗</a><a class="button primary" href="https://github.com/drmbios/vfqec/blob/main/benchmarks/Q1-mlkem/README.md">Read the Q1 study ↗</a></div>
   </section>
   <section id="realtime" class="research-section wrap" aria-labelledby="realtime-title">
     <div class="section-heading"><div><p class="eyebrow">NEW / S1 + H1 · DECEMBER 2026</p><h2 id="realtime-title">Correct it while it runs.</h2></div><p>80 frozen simulated cases.<br>13 real quantum-hardware jobs.</p></div>
