@@ -10,6 +10,37 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 BENCHMARK = ROOT / "benchmarks" / "E1-bluequbit"
 OUT = ROOT / "build" / "pages"
+# Real-time QEC studies: (benchmark folder, site folder, files to publish).
+STUDIES = (
+    (
+        "S1-streaming",
+        "s1",
+        (
+            "summary.json",
+            "protocol.json",
+            "comparison.png",
+            "results.json.gz",
+            "cloud-verification.json",
+        ),
+    ),
+    ("H1-hardware", "h1", ("summary.json", "protocol.json", "raw-counts.json.gz")),
+)
+
+
+def copy_study(folder: str, target: str, names: tuple[str, ...]) -> None:
+    """Verify a flat {filename: sha256} manifest, then copy the allowlisted files."""
+    study = ROOT / "benchmarks" / folder
+    manifest = json.loads((study / "manifest.json").read_text())
+    for name, digest in manifest.items():
+        if Path(name).name != name:
+            raise ValueError("Invalid study artifact filename")
+        if hashlib.sha256((study / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Study artifact checksum mismatch: {folder}/{name}")
+    (OUT / target).mkdir()
+    for name in names:
+        if name not in manifest:
+            raise ValueError(f"Unverified study artifact: {folder}/{name}")
+        shutil.copy2(study / name, OUT / target / name)
 
 
 def main(allow_draft: bool = False) -> None:
@@ -26,7 +57,7 @@ def main(allow_draft: bool = False) -> None:
         shutil.rmtree(OUT)
     (OUT / "data").mkdir(parents=True)
     (OUT / "reports").mkdir()
-    for name in ("index.html", "styles.css", "app.js", "research.js", "favicon.svg"):
+    for name in ("index.html", "styles.css", "app.js", "research.js", "realtime.js", "favicon.svg"):
         shutil.copy2(SITE / name, OUT / name)
     for name in ("result.json", "cloud-verification.json"):
         shutil.copy2(BENCHMARK / name, OUT / "data" / name)
@@ -59,6 +90,8 @@ def main(allow_draft: bool = False) -> None:
         if not (research / name).is_file() and allow_draft:
             continue
         shutil.copy2(research / name, OUT / "research" / name)
+    for folder, target, names in STUDIES:
+        copy_study(folder, target, names)
     (OUT / ".nojekyll").touch()
     print(f"Built public demo: {OUT.relative_to(ROOT)}")
 

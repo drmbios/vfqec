@@ -1,0 +1,911 @@
+{
+  "study": "S1 streaming field tracking and learned spacetime decoding",
+  "protocol_sha256": "ce133eb04011aedbe22af7940020ec358b4298f1bb635eb4fede2949b9cdd10a",
+  "cases": 80,
+  "commits": [
+    "20170a60cf1b2618b384b14438409cac3472535e"
+  ],
+  "primary": [
+    {
+      "id": "P1",
+      "group": "heldout_drift",
+      "candidate": "streaming",
+      "reference": "periodic",
+      "question": "Does live tracking beat periodic probe recalibration under drift?",
+      "role": "primary",
+      "cases": 16,
+      "difference_direction": "candidate minus reference; negative favours candidate",
+      "mean_candidate": 0.0015,
+      "mean_reference": 0.0064687500000000005,
+      "mean_difference": -0.00496875,
+      "ci95": [
+        -0.005921875,
+        -0.004015625
+      ],
+      "wins_ties_losses": [
+        16,
+        0,
+        0
+      ],
+      "paired_differences": {
+        "heldout_drift-2001": -0.0075,
+        "heldout_drift-2002": -0.004750000000000001,
+        "heldout_drift-2003": -0.0035000000000000005,
+        "heldout_drift-2004": -0.006,
+        "heldout_drift-2005": -0.00825,
+        "heldout_drift-2006": -0.0055,
+        "heldout_drift-2007": -0.0027500000000000003,
+        "heldout_drift-2008": -0.00525,
+        "heldout_drift-2009": -0.0052499999999999995,
+        "heldout_drift-2010": -0.00575,
+        "heldout_drift-2011": -0.00575,
+        "heldout_drift-2012": -0.0045,
+        "heldout_drift-2013": -0.0014999999999999996,
+        "heldout_drift-2014": -0.0025000000000000005,
+        "heldout_drift-2015": -0.00775,
+        "heldout_drift-2016": -0.003
+      },
+      "relative_change": -0.7681159420289855,
+      "bonferroni_interval": [
+        -0.0061355468749999965,
+        -0.0038125000000000004
+      ],
+      "bonferroni_level": 0.9833333333333333,
+      "superiority_supported": true,
+      "conclusion": "improvement supported (Bonferroni interval below zero) within this model and panel"
+    },
+    {
+      "id": "P2",
+      "group": "heldout_noisy",
+      "candidate": "calibrated_learned",
+      "reference": "calibrated",
+      "question": "Does learned spacetime decoding beat spatial decoding with q>0?",
+      "role": "primary",
+      "cases": 16,
+      "difference_direction": "candidate minus reference; negative favours candidate",
+      "mean_candidate": 0.016046875000000002,
+      "mean_reference": 0.085875,
+      "mean_difference": -0.06982812499999999,
+      "ci95": [
+        -0.071265625,
+        -0.068453125
+      ],
+      "wins_ties_losses": [
+        16,
+        0,
+        0
+      ],
+      "paired_differences": {
+        "heldout_noisy-2101": -0.06475,
+        "heldout_noisy-2102": -0.075,
+        "heldout_noisy-2103": -0.068,
+        "heldout_noisy-2104": -0.068,
+        "heldout_noisy-2105": -0.073,
+        "heldout_noisy-2106": -0.06625,
+        "heldout_noisy-2107": -0.068,
+        "heldout_noisy-2108": -0.07125,
+        "heldout_noisy-2109": -0.068,
+        "heldout_noisy-2110": -0.07024999999999999,
+        "heldout_noisy-2111": -0.06974999999999999,
+        "heldout_noisy-2112": -0.07125000000000001,
+        "heldout_noisy-2113": -0.075,
+        "heldout_noisy-2114": -0.07024999999999999,
+        "heldout_noisy-2115": -0.0715,
+        "heldout_noisy-2116": -0.067
+      },
+      "relative_change": -0.8131368267831148,
+      "bonferroni_interval": [
+        -0.07159375,
+        -0.068203125
+      ],
+      "bonferroni_level": 0.9833333333333333,
+      "superiority_supported": true,
+      "conclusion": "improvement supported (Bonferroni interval below zero) within this model and panel"
+    },
+    {
+      "id": "P3",
+      "group": "heldout_drift_noisy",
+      "candidate": "streaming_learned",
+      "reference": "periodic",
+      "question": "Does the combination beat periodic recalibration + spatial decoding?",
+      "role": "primary",
+      "cases": 12,
+      "difference_direction": "candidate minus reference; negative favours candidate",
+      "mean_candidate": 0.026083333333333333,
+      "mean_reference": 0.057479166666666665,
+      "mean_difference": -0.031395833333333345,
+      "ci95": [
+        -0.033979166666666664,
+        -0.02854166666666667
+      ],
+      "wins_ties_losses": [
+        12,
+        0,
+        0
+      ],
+      "paired_differences": {
+        "heldout_drift_noisy-2201": -0.0295,
+        "heldout_drift_noisy-2202": -0.0375,
+        "heldout_drift_noisy-2203": -0.0325,
+        "heldout_drift_noisy-2204": -0.038,
+        "heldout_drift_noisy-2205": -0.020999999999999998,
+        "heldout_drift_noisy-2206": -0.027499999999999997,
+        "heldout_drift_noisy-2207": -0.034,
+        "heldout_drift_noisy-2208": -0.036750000000000005,
+        "heldout_drift_noisy-2209": -0.033,
+        "heldout_drift_noisy-2210": -0.028000000000000004,
+        "heldout_drift_noisy-2211": -0.032,
+        "heldout_drift_noisy-2212": -0.027
+      },
+      "relative_change": -0.5462123957955783,
+      "bonferroni_interval": [
+        -0.034562499999999996,
+        -0.027860937499999978
+      ],
+      "bonferroni_level": 0.9833333333333333,
+      "superiority_supported": true,
+      "conclusion": "improvement supported (Bonferroni interval below zero) within this model and panel"
+    }
+  ],
+  "secondary": [
+    {
+      "id": "S1",
+      "group": "heldout_noisy",
+      "candidate": "calibrated_learned",
+      "reference": "calibrated_spacetime",
+      "role": "secondary",
+      "cases": 16,
+      "difference_direction": "candidate minus reference; negative favours candidate",
+      "mean_candidate": 0.016046875000000002,
+      "mean_reference": 0.03721875,
+      "mean_difference": -0.021171875,
+      "ci95": [
+        -0.0224375,
+        -0.019921875
+      ],
+      "wins_ties_losses": [
+        16,
+        0,
+        0
+      ],
+      "paired_differences": {
+        "heldout_noisy-2101": -0.02325,
+        "heldout_noisy-2102": -0.019,
+        "heldout_noisy-2103": -0.02375,
+        "heldout_noisy-2104": -0.020249999999999997,
+        "heldout_noisy-2105": -0.025500000000000002,
+        "heldout_noisy-2106": -0.01775,
+        "heldout_noisy-2107": -0.0215,
+        "heldout_noisy-2108": -0.01725,
+        "heldout_noisy-2109": -0.021,
+        "heldout_noisy-2110": -0.024500000000000004,
+        "heldout_noisy-2111": -0.018,
+        "heldout_noisy-2112": -0.0185,
+        "heldout_noisy-2113": -0.020500000000000004,
+        "heldout_noisy-2114": -0.021750000000000002,
+        "heldout_noisy-2115": -0.0215,
+        "heldout_noisy-2116": -0.02475
+      },
+      "relative_change": -0.5688497061293031,
+      "conclusion": "95% interval below zero (secondary, not multiplicity-adjusted)"
+    },
+    {
+      "id": "S2",
+      "group": "heldout_drift_noisy",
+      "candidate": "streaming_learned",
+      "reference": "streaming",
+      "role": "secondary",
+      "cases": 12,
+      "difference_direction": "candidate minus reference; negative favours candidate",
+      "mean_candidate": 0.026083333333333333,
+      "mean_reference": 0.04789583333333333,
+      "mean_difference": -0.0218125,
+      "ci95": [
+        -0.024250000000000004,
+        -0.018916666666666665
+      ],
+      "wins_ties_losses": [
+        12,
+        0,
+        0
+      ],
+      "paired_differences": {
+        "heldout_drift_noisy-2201": -0.023,
+        "heldout_drift_noisy-2202": -0.02275,
+        "heldout_drift_noisy-2203": -0.016000000000000004,
+        "heldout_drift_noisy-2204": -0.020749999999999998,
+        "heldout_drift_noisy-2205": -0.009999999999999995,
+        "heldout_drift_noisy-2206": -0.025,
+        "heldout_drift_noisy-2207": -0.024999999999999998,
+        "heldout_drift_noisy-2208": -0.02775,
+        "heldout_drift_noisy-2209": -0.018750000000000003,
+        "heldout_drift_noisy-2210": -0.02375,
+        "heldout_drift_noisy-2211": -0.022,
+        "heldout_drift_noisy-2212": -0.027
+      },
+      "relative_change": -0.45541539799913006,
+      "conclusion": "95% interval below zero (secondary, not multiplicity-adjusted)"
+    },
+    {
+      "id": "S3",
+      "group": "heldout_drift_noisy",
+      "candidate": "streaming_learned",
+      "reference": "calibrated_learned",
+      "role": "secondary",
+      "cases": 12,
+      "difference_direction": "candidate minus reference; negative favours candidate",
+      "mean_candidate": 0.026083333333333333,
+      "mean_reference": 0.03227083333333333,
+      "mean_difference": -0.006187500000000001,
+      "ci95": [
+        -0.008938020833333329,
+        -0.0038541666666666668
+      ],
+      "wins_ties_losses": [
+        11,
+        0,
+        1
+      ],
+      "paired_differences": {
+        "heldout_drift_noisy-2201": -0.006749999999999999,
+        "heldout_drift_noisy-2202": -0.0049999999999999975,
+        "heldout_drift_noisy-2203": -0.007000000000000003,
+        "heldout_drift_noisy-2204": -0.009250000000000001,
+        "heldout_drift_noisy-2205": 0.0012500000000000011,
+        "heldout_drift_noisy-2206": -0.0049999999999999975,
+        "heldout_drift_noisy-2207": -0.01825,
+        "heldout_drift_noisy-2208": -0.0030000000000000027,
+        "heldout_drift_noisy-2209": -0.0027500000000000024,
+        "heldout_drift_noisy-2210": -0.008,
+        "heldout_drift_noisy-2211": -0.006749999999999999,
+        "heldout_drift_noisy-2212": -0.00375
+      },
+      "relative_change": -0.19173660426081346,
+      "conclusion": "95% interval below zero (secondary, not multiplicity-adjusted)"
+    },
+    {
+      "id": "S4",
+      "group": "static_control",
+      "candidate": "streaming",
+      "reference": "calibrated",
+      "noninferiority_margin_absolute": 0.001,
+      "role": "secondary",
+      "cases": 8,
+      "difference_direction": "candidate minus reference; negative favours candidate",
+      "mean_candidate": 0.00125,
+      "mean_reference": 0.00103125,
+      "mean_difference": 0.00021875,
+      "ci95": [
+        -0.00015625,
+        0.00053125
+      ],
+      "wins_ties_losses": [
+        2,
+        1,
+        5
+      ],
+      "paired_differences": {
+        "static_control-3001": -0.00025,
+        "static_control-3002": 0.0005,
+        "static_control-3003": 0.0005,
+        "static_control-3004": 0.0005,
+        "static_control-3005": 0.001,
+        "static_control-3006": 0.00025,
+        "static_control-3007": -0.00075,
+        "static_control-3008": 0.0
+      },
+      "relative_change": 0.21212121212121213,
+      "noninferiority_established": true,
+      "conclusion": "noninferiority supported at the predeclared margin"
+    }
+  ],
+  "groups": {
+    "development": {
+      "all": {
+        "cases": 4,
+        "final_failures": {
+          "standard": 1289,
+          "calibrated": 463,
+          "periodic": 544,
+          "streaming": 396,
+          "oracle": 288,
+          "calibrated_spacetime": 356,
+          "calibrated_learned": 254,
+          "streaming_spacetime": 296,
+          "streaming_learned": 220,
+          "oracle_spacetime": 202,
+          "oracle_learned": 129
+        },
+        "readouts_per_method": 16000,
+        "mean_final_error": {
+          "standard": 0.08056250000000001,
+          "calibrated": 0.028937499999999998,
+          "periodic": 0.034,
+          "streaming": 0.02475,
+          "oracle": 0.018000000000000002,
+          "calibrated_spacetime": 0.02225,
+          "calibrated_learned": 0.015875,
+          "streaming_spacetime": 0.0185,
+          "streaming_learned": 0.01375,
+          "oracle_spacetime": 0.012624999999999999,
+          "oracle_learned": 0.0080625
+        },
+        "rms_control_error": {
+          "calibrated": 0.1003830368012435,
+          "periodic": 0.11194453733988494,
+          "streaming": 0.06282940566819085,
+          "streaming_frame": 0.06249222560780557
+        },
+        "probe_shots_per_case": {
+          "calibrated": 60000.0,
+          "streaming": 60000.0,
+          "periodic": 180000.0
+        }
+      }
+    },
+    "heldout_drift": {
+      "all": {
+        "cases": 16,
+        "final_failures": {
+          "standard": 2212,
+          "calibrated": 259,
+          "periodic": 414,
+          "streaming": 96,
+          "oracle": 28,
+          "calibrated_spacetime": 571,
+          "calibrated_learned": 294,
+          "streaming_spacetime": 213,
+          "streaming_learned": 105,
+          "oracle_spacetime": 76,
+          "oracle_learned": 27
+        },
+        "readouts_per_method": 64000,
+        "mean_final_error": {
+          "standard": 0.0345625,
+          "calibrated": 0.004046875,
+          "periodic": 0.0064687500000000005,
+          "streaming": 0.0015,
+          "oracle": 0.0004375,
+          "calibrated_spacetime": 0.008921875000000001,
+          "calibrated_learned": 0.004593750000000001,
+          "streaming_spacetime": 0.0033281250000000004,
+          "streaming_learned": 0.0016406250000000002,
+          "oracle_spacetime": 0.0011875,
+          "oracle_learned": 0.000421875
+        },
+        "rms_control_error": {
+          "calibrated": 0.10063940066153707,
+          "periodic": 0.11451358915835448,
+          "streaming": 0.05448368013982711,
+          "streaming_frame": 0.05468903229259731
+        },
+        "probe_shots_per_case": {
+          "calibrated": 60000.0,
+          "streaming": 60000.0,
+          "periodic": 180000.0
+        }
+      }
+    },
+    "heldout_noisy": {
+      "all": {
+        "cases": 16,
+        "final_failures": {
+          "standard": 9206,
+          "calibrated": 5496,
+          "periodic": 5561,
+          "streaming": 6119,
+          "oracle": 5451,
+          "calibrated_spacetime": 2382,
+          "calibrated_learned": 1027,
+          "streaming_spacetime": 2975,
+          "streaming_learned": 1404,
+          "oracle_spacetime": 2296,
+          "oracle_learned": 934
+        },
+        "readouts_per_method": 64000,
+        "mean_final_error": {
+          "standard": 0.14384375,
+          "calibrated": 0.085875,
+          "periodic": 0.086890625,
+          "streaming": 0.09560937500000001,
+          "oracle": 0.08517187500000001,
+          "calibrated_spacetime": 0.03721875,
+          "calibrated_learned": 0.016046875000000002,
+          "streaming_spacetime": 0.046484374999999994,
+          "streaming_learned": 0.0219375,
+          "oracle_spacetime": 0.035875000000000004,
+          "oracle_learned": 0.014593749999999999
+        },
+        "rms_control_error": {
+          "calibrated": 0.025516839376679222,
+          "periodic": 0.02751111398249652,
+          "streaming": 0.05850771393325816,
+          "streaming_frame": 0.05808110411889415
+        },
+        "probe_shots_per_case": {
+          "calibrated": 60000.0,
+          "streaming": 60000.0,
+          "periodic": 180000.0
+        }
+      }
+    },
+    "heldout_drift_noisy": {
+      "all": {
+        "cases": 12,
+        "final_failures": {
+          "standard": 5893,
+          "calibrated": 2571,
+          "periodic": 2759,
+          "streaming": 2299,
+          "oracle": 1792,
+          "calibrated_spacetime": 1951,
+          "calibrated_learned": 1549,
+          "streaming_spacetime": 1670,
+          "streaming_learned": 1252,
+          "oracle_spacetime": 1088,
+          "oracle_learned": 659
+        },
+        "readouts_per_method": 48000,
+        "mean_final_error": {
+          "standard": 0.12277083333333333,
+          "calibrated": 0.05356249999999999,
+          "periodic": 0.057479166666666665,
+          "streaming": 0.04789583333333333,
+          "oracle": 0.037333333333333336,
+          "calibrated_spacetime": 0.04064583333333333,
+          "calibrated_learned": 0.03227083333333333,
+          "streaming_spacetime": 0.034791666666666665,
+          "streaming_learned": 0.026083333333333333,
+          "oracle_spacetime": 0.022666666666666665,
+          "oracle_learned": 0.013729166666666669
+        },
+        "rms_control_error": {
+          "calibrated": 0.10176472084950218,
+          "periodic": 0.11500105578893875,
+          "streaming": 0.07657009446529217,
+          "streaming_frame": 0.07739741483794223
+        },
+        "probe_shots_per_case": {
+          "calibrated": 60000.0,
+          "streaming": 60000.0,
+          "periodic": 180000.0
+        }
+      }
+    },
+    "static_control": {
+      "all": {
+        "cases": 8,
+        "final_failures": {
+          "standard": 902,
+          "calibrated": 33,
+          "periodic": 28,
+          "streaming": 40,
+          "oracle": 26,
+          "calibrated_spacetime": 66,
+          "calibrated_learned": 36,
+          "streaming_spacetime": 88,
+          "streaming_learned": 46,
+          "oracle_spacetime": 56,
+          "oracle_learned": 31
+        },
+        "readouts_per_method": 32000,
+        "mean_final_error": {
+          "standard": 0.0281875,
+          "calibrated": 0.00103125,
+          "periodic": 0.000875,
+          "streaming": 0.00125,
+          "oracle": 0.0008125000000000001,
+          "calibrated_spacetime": 0.0020625,
+          "calibrated_learned": 0.0011250000000000001,
+          "streaming_spacetime": 0.00275,
+          "streaming_learned": 0.0014375,
+          "oracle_spacetime": 0.0017499999999999998,
+          "oracle_learned": 0.00096875
+        },
+        "rms_control_error": {
+          "calibrated": 0.02797217138341619,
+          "periodic": 0.024465422799163892,
+          "streaming": 0.02848887842806662,
+          "streaming_frame": 0.029170012395938673
+        },
+        "probe_shots_per_case": {
+          "calibrated": 60000.0,
+          "streaming": 60000.0,
+          "periodic": 180000.0
+        }
+      }
+    },
+    "latency": {
+      "all": {
+        "cases": 12,
+        "final_failures": {
+          "standard": 528,
+          "calibrated": 204,
+          "periodic": 255,
+          "streaming": 203,
+          "oracle": 33,
+          "calibrated_spacetime": 375,
+          "calibrated_learned": 219,
+          "streaming_spacetime": 311,
+          "streaming_learned": 142,
+          "oracle_spacetime": 57,
+          "oracle_learned": 24
+        },
+        "readouts_per_method": 48000,
+        "mean_final_error": {
+          "standard": 0.010999999999999998,
+          "calibrated": 0.0042499999999999994,
+          "periodic": 0.0053125,
+          "streaming": 0.004229166666666667,
+          "oracle": 0.0006875000000000001,
+          "calibrated_spacetime": 0.007812500000000002,
+          "calibrated_learned": 0.0045625,
+          "streaming_spacetime": 0.006479166666666667,
+          "streaming_learned": 0.002958333333333333,
+          "oracle_spacetime": 0.0011875,
+          "oracle_learned": 0.0005
+        },
+        "rms_control_error": {
+          "calibrated": 0.09818711864109902,
+          "periodic": 0.11113094215787261,
+          "streaming": 0.07646288342735809,
+          "streaming_frame": 0.0774163561640597
+        },
+        "probe_shots_per_case": {
+          "calibrated": 60000.0,
+          "streaming": 60000.0,
+          "periodic": 180000.0
+        }
+      },
+      "latency_0": {
+        "cases": 4,
+        "final_failures": {
+          "standard": 176,
+          "calibrated": 68,
+          "periodic": 85,
+          "streaming": 23,
+          "oracle": 11,
+          "calibrated_spacetime": 125,
+          "calibrated_learned": 73,
+          "streaming_spacetime": 28,
+          "streaming_learned": 11,
+          "oracle_spacetime": 19,
+          "oracle_learned": 8
+        },
+        "readouts_per_method": 16000,
+        "mean_final_error": {
+          "standard": 0.011000000000000001,
+          "calibrated": 0.00425,
+          "periodic": 0.0053125,
+          "streaming": 0.0014375,
+          "oracle": 0.0006875,
+          "calibrated_spacetime": 0.0078125,
+          "calibrated_learned": 0.004562500000000001,
+          "streaming_spacetime": 0.0017500000000000003,
+          "streaming_learned": 0.0006875,
+          "oracle_spacetime": 0.0011875,
+          "oracle_learned": 0.0005
+        },
+        "rms_control_error": {
+          "calibrated": 0.09818711864109902,
+          "periodic": 0.1111309421578726,
+          "streaming": 0.03719002199248443,
+          "streaming_frame": 0.03693929540104503
+        },
+        "probe_shots_per_case": {
+          "calibrated": 60000.0,
+          "streaming": 60000.0,
+          "periodic": 180000.0
+        }
+      },
+      "latency_5": {
+        "cases": 4,
+        "final_failures": {
+          "standard": 176,
+          "calibrated": 68,
+          "periodic": 85,
+          "streaming": 53,
+          "oracle": 11,
+          "calibrated_spacetime": 125,
+          "calibrated_learned": 73,
+          "streaming_spacetime": 81,
+          "streaming_learned": 32,
+          "oracle_spacetime": 19,
+          "oracle_learned": 8
+        },
+        "readouts_per_method": 16000,
+        "mean_final_error": {
+          "standard": 0.011000000000000001,
+          "calibrated": 0.00425,
+          "periodic": 0.0053125,
+          "streaming": 0.0033125000000000003,
+          "oracle": 0.0006875,
+          "calibrated_spacetime": 0.0078125,
+          "calibrated_learned": 0.004562500000000001,
+          "streaming_spacetime": 0.0050625,
+          "streaming_learned": 0.002,
+          "oracle_spacetime": 0.0011875,
+          "oracle_learned": 0.0005
+        },
+        "rms_control_error": {
+          "calibrated": 0.09818711864109902,
+          "periodic": 0.1111309421578726,
+          "streaming": 0.07624135374127237,
+          "streaming_frame": 0.0789359008725817
+        },
+        "probe_shots_per_case": {
+          "calibrated": 60000.0,
+          "streaming": 60000.0,
+          "periodic": 180000.0
+        }
+      },
+      "latency_10": {
+        "cases": 4,
+        "final_failures": {
+          "standard": 176,
+          "calibrated": 68,
+          "periodic": 85,
+          "streaming": 127,
+          "oracle": 11,
+          "calibrated_spacetime": 125,
+          "calibrated_learned": 73,
+          "streaming_spacetime": 202,
+          "streaming_learned": 99,
+          "oracle_spacetime": 19,
+          "oracle_learned": 8
+        },
+        "readouts_per_method": 16000,
+        "mean_final_error": {
+          "standard": 0.011000000000000001,
+          "calibrated": 0.00425,
+          "periodic": 0.0053125,
+          "streaming": 0.0079375,
+          "oracle": 0.0006875,
+          "calibrated_spacetime": 0.0078125,
+          "calibrated_learned": 0.004562500000000001,
+          "streaming_spacetime": 0.012625,
+          "streaming_learned": 0.0061875,
+          "oracle_spacetime": 0.0011875,
+          "oracle_learned": 0.0005
+        },
+        "rms_control_error": {
+          "calibrated": 0.09818711864109902,
+          "periodic": 0.1111309421578726,
+          "streaming": 0.11595727454831747,
+          "streaming_frame": 0.11637387221855236
+        },
+        "probe_shots_per_case": {
+          "calibrated": 60000.0,
+          "streaming": 60000.0,
+          "periodic": 180000.0
+        }
+      }
+    },
+    "distance_5": {
+      "all": {
+        "cases": 4,
+        "final_failures": {
+          "standard": 1113,
+          "calibrated": 640,
+          "periodic": 642,
+          "streaming": 600,
+          "oracle": 522,
+          "calibrated_spacetime": 19,
+          "calibrated_learned": 15,
+          "streaming_spacetime": 17,
+          "streaming_learned": 19,
+          "oracle_spacetime": 4,
+          "oracle_learned": 3
+        },
+        "readouts_per_method": 8000,
+        "mean_final_error": {
+          "standard": 0.139125,
+          "calibrated": 0.08000000000000002,
+          "periodic": 0.08025,
+          "streaming": 0.07500000000000001,
+          "oracle": 0.06525,
+          "calibrated_spacetime": 0.0023750000000000004,
+          "calibrated_learned": 0.0018750000000000001,
+          "streaming_spacetime": 0.002125,
+          "streaming_learned": 0.002375,
+          "oracle_spacetime": 0.0005,
+          "oracle_learned": 0.000375
+        },
+        "rms_control_error": {
+          "calibrated": 0.1109935739172393,
+          "periodic": 0.11835400450931183,
+          "streaming": 0.08545977434983715,
+          "streaming_frame": 0.08729530112583311
+        },
+        "probe_shots_per_case": {
+          "calibrated": 60000.0,
+          "streaming": 60000.0,
+          "periodic": 180000.0
+        }
+      }
+    },
+    "phase_memory": {
+      "all": {
+        "cases": 4,
+        "final_failures": {
+          "standard": 243,
+          "calibrated": 65,
+          "periodic": 113,
+          "streaming": 23,
+          "oracle": 9,
+          "calibrated_spacetime": 138,
+          "calibrated_learned": 67,
+          "streaming_spacetime": 64,
+          "streaming_learned": 37,
+          "oracle_spacetime": 27,
+          "oracle_learned": 18
+        },
+        "readouts_per_method": 16000,
+        "mean_final_error": {
+          "standard": 0.0151875,
+          "calibrated": 0.0040625,
+          "periodic": 0.007062499999999999,
+          "streaming": 0.0014375000000000002,
+          "oracle": 0.0005625000000000001,
+          "calibrated_spacetime": 0.008625,
+          "calibrated_learned": 0.0041875,
+          "streaming_spacetime": 0.004,
+          "streaming_learned": 0.0023125,
+          "oracle_spacetime": 0.0016875,
+          "oracle_learned": 0.0011250000000000001
+        },
+        "rms_control_error": {
+          "calibrated": 0.09990158619793311,
+          "periodic": 0.1105949875436359,
+          "streaming": 0.05529159791442898,
+          "streaming_frame": 0.052151727874132525
+        },
+        "probe_shots_per_case": {
+          "calibrated": 60000.0,
+          "streaming": 60000.0,
+          "periodic": 180000.0
+        }
+      }
+    },
+    "surface": {
+      "all": {
+        "cases": 4,
+        "final_failures": {
+          "standard": 388,
+          "calibrated": 341,
+          "periodic": 349,
+          "streaming": 332,
+          "oracle": 281,
+          "calibrated_spacetime": 286,
+          "calibrated_learned": 267,
+          "streaming_spacetime": 309,
+          "streaming_learned": 291,
+          "oracle_spacetime": 252,
+          "oracle_learned": 251
+        },
+        "readouts_per_method": 2048,
+        "mean_final_error": {
+          "standard": 0.189453125,
+          "calibrated": 0.16650390625,
+          "periodic": 0.17041015625,
+          "streaming": 0.162109375,
+          "oracle": 0.13720703125,
+          "calibrated_spacetime": 0.1396484375,
+          "calibrated_learned": 0.13037109375,
+          "streaming_spacetime": 0.15087890625,
+          "streaming_learned": 0.14208984375,
+          "oracle_spacetime": 0.123046875,
+          "oracle_learned": 0.12255859375
+        },
+        "rms_control_error": {
+          "calibrated": 0.18250564140037223,
+          "periodic": 0.1928149985897672,
+          "streaming": 0.17868176312781514,
+          "streaming_frame": 0.18332978578965867
+        },
+        "probe_shots_per_case": {
+          "calibrated": 11520.0,
+          "streaming": 11520.0,
+          "periodic": 23040.0
+        }
+      },
+      "basis_Z": {
+        "cases": 2,
+        "final_failures": {
+          "standard": 105,
+          "calibrated": 59,
+          "periodic": 71,
+          "streaming": 47,
+          "oracle": 19,
+          "calibrated_spacetime": 55,
+          "calibrated_learned": 43,
+          "streaming_spacetime": 54,
+          "streaming_learned": 49,
+          "oracle_spacetime": 6,
+          "oracle_learned": 2
+        },
+        "readouts_per_method": 1024,
+        "mean_final_error": {
+          "standard": 0.1025390625,
+          "calibrated": 0.0576171875,
+          "periodic": 0.0693359375,
+          "streaming": 0.0458984375,
+          "oracle": 0.0185546875,
+          "calibrated_spacetime": 0.0537109375,
+          "calibrated_learned": 0.0419921875,
+          "streaming_spacetime": 0.052734375,
+          "streaming_learned": 0.0478515625,
+          "oracle_spacetime": 0.005859375,
+          "oracle_learned": 0.001953125
+        },
+        "rms_control_error": {
+          "calibrated": 0.1271040014164243,
+          "periodic": 0.13361173820773614,
+          "streaming": 0.12718929348418356,
+          "streaming_frame": 0.13219275061839952
+        },
+        "probe_shots_per_case": {
+          "calibrated": 11520.0,
+          "streaming": 11520.0,
+          "periodic": 23040.0
+        }
+      },
+      "basis_X": {
+        "cases": 2,
+        "final_failures": {
+          "standard": 283,
+          "calibrated": 282,
+          "periodic": 278,
+          "streaming": 285,
+          "oracle": 262,
+          "calibrated_spacetime": 231,
+          "calibrated_learned": 224,
+          "streaming_spacetime": 255,
+          "streaming_learned": 242,
+          "oracle_spacetime": 246,
+          "oracle_learned": 249
+        },
+        "readouts_per_method": 1024,
+        "mean_final_error": {
+          "standard": 0.2763671875,
+          "calibrated": 0.275390625,
+          "periodic": 0.271484375,
+          "streaming": 0.2783203125,
+          "oracle": 0.255859375,
+          "calibrated_spacetime": 0.2255859375,
+          "calibrated_learned": 0.21875,
+          "streaming_spacetime": 0.2490234375,
+          "streaming_learned": 0.236328125,
+          "oracle_spacetime": 0.240234375,
+          "oracle_learned": 0.2431640625
+        },
+        "rms_control_error": {
+          "calibrated": 0.23790728138432016,
+          "periodic": 0.25201825897179825,
+          "streaming": 0.23017423277144675,
+          "streaming_frame": 0.2344668209609178
+        },
+        "probe_shots_per_case": {
+          "calibrated": 11520.0,
+          "streaming": 11520.0,
+          "periodic": 23040.0
+        }
+      }
+    }
+  },
+  "learned_edges": {
+    "heldout_noisy": {
+      "group_decodes": 32,
+      "median_time_edge_probability": 0.020013905965041462,
+      "median_pair_edge_probability": 0.005175123229173378,
+      "decodes_with_correlated_edges": 0
+    },
+    "surface": {
+      "group_decodes": 8,
+      "median_time_edge_probability": 0.010274996654650217,
+      "median_pair_edge_probability": 0.004379275517074274,
+      "decodes_with_correlated_edges": 4
+    }
+  },
+  "shots_used_total": 156179840
+}

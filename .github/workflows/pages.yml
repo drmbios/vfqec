@@ -7,6 +7,8 @@ on:
       - 'scripts/build_demo.py'
       - 'benchmarks/E1-bluequbit/**'
       - 'benchmarks/F1-fourier/**'
+      - 'benchmarks/S1-streaming/**'
+      - 'benchmarks/H1-hardware/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:

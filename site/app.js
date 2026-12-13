@@ -156,7 +156,12 @@ async function start() {
     candidates = result.optimizer.filter((row) => row.calibration_round === 0 && ['initial', 'candidate'].includes(row.phase));
     if (candidates.length !== result.config.iterations + 1) throw new Error('Calibration trace is incomplete.');
     const finalErrors = (method) => result.methods[method].errors.at(-1);
-    $('improvement').textContent = `${(finalErrors('standard') / finalErrors('calibrated')).toFixed(0)}×`;
+    const standardErrors = finalErrors('standard');
+    const calibratedErrors = finalErrors('calibrated');
+    // Guard the ratio: zero calibrated failures would otherwise render as Infinity× or NaN×.
+    $('improvement').textContent = calibratedErrors > 0
+      ? `${(standardErrors / calibratedErrors).toFixed(0)}×`
+      : `>${standardErrors}×`;
     $('job-count').textContent = result.remote_jobs.length.toLocaleString();
     $('round-count').textContent = String(result.config.rounds);
     $('deployed-theta').textContent = result.updates[0].theta.map((t) => `${t >= 0 ? '+' : ''}${t.toFixed(4)}`).join(' / ') + ' rad';

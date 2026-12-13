@@ -1,0 +1,57 @@
+{
+  "name": "H1 syndrome-only calibration and learned decoding on quantum hardware",
+  "date": "2026-12-04",
+  "version": 1,
+  "device": "quantum",
+  "code": "3-qubit bit-flip repetition, Z memory, fresh ancillas, deferred readout",
+  "field_rad": [
+    0.45,
+    -0.35,
+    0.4
+  ],
+  "memory_rounds": 3,
+  "shots_per_job": 1000,
+  "calibration": {
+    "circuit_rounds": 1,
+    "anchors": [
+      -0.7,
+      0.0,
+      0.7
+    ],
+    "bound": 0.7,
+    "rule": "first-harmonic fit per control from syndrome bits; others held at 0"
+  },
+  "evaluation": {
+    "settings": [
+      "no_field",
+      "standard",
+      "calibrated",
+      "oracle"
+    ],
+    "replicates": 3,
+    "order": "replicate-major, so an early stop leaves complete comparisons"
+  },
+  "budget": {
+    "cap_usd": "20",
+    "max_jobs": 21,
+    "quoted_usd_per_job": "0.72"
+  },
+  "decoders": [
+    "final_readout",
+    "spacetime_uniform",
+    "spacetime_learned"
+  ],
+  "analysis": {
+    "primary": [
+      "calibrated vs standard logical failure, learned spacetime decoding",
+      "learned spacetime vs final-readout decoding, paired on the same shots"
+    ],
+    "intervals": "Wilson per proportion; Newcombe for independent differences; exact McNemar for paired decoder comparisons"
+  },
+  "notes": [
+    "Injected field and compensation may be merged by compilation.",
+    "Separable one-round syndrome cost justifies fitting all controls in parallel.",
+    "No streaming on hardware: cloud latency exceeds a memory's lifetime.",
+    "One small code on one device; no threshold or advantage claim."
+  ]
+}
