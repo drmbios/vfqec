@@ -33,13 +33,15 @@ class LLM:
                         headers={"x-api-key": self.key, "anthropic-version": "2023-06-01"},
                         json={
                             "model": model,
-                            "max_tokens": 800,
+                            "max_tokens": 4000,
                             "system": system,
                             "messages": [{"role": "user", "content": prompt}],
                         },
                     )
                     response.raise_for_status()
-                    answer = response.json()["content"][0]["text"]
+                    # Newer models can return thinking blocks first; take the text block.
+                    blocks = response.json()["content"]
+                    answer = next(b["text"] for b in blocks if b.get("type") == "text")
                 elif self.provider in ("openai", "openai-compatible"):
                     if not model:
                         raise ValueError("Set LLM_MODEL for the selected provider")
@@ -65,6 +67,6 @@ class LLM:
             if not isinstance(parsed, dict):
                 raise ValueError("Expected a JSON object")
             return dict(parsed, advisor=self.provider)
-        except (httpx.HTTPError, ValueError, KeyError, IndexError):
+        except (httpx.HTTPError, ValueError, KeyError, IndexError, StopIteration):
             # Do not record HTTP bodies or request headers, which might contain credentials.
             return dict(fallback, advisor="rule-based (LLM unavailable or invalid response)")
