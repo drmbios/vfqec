@@ -44,6 +44,29 @@ formats are VFQEC's own and are not wire-compatible with IETF composite drafts.
 scan` reads files and parses keys only to report their type; it never prints key
 material, but its JSON output names file paths, so treat reports as internal.
 
+## AI assistant integration
+
+`vfqec ai` exposes read-only checks to language models over MCP (stdio or HTTP) and a
+REST API. Treat any connected model, and anything it reads, as untrusted:
+
+- Results contain metadata only. Key material, plaintext, source lines and absolute
+  paths are never returned; paths are relative to roots you name with `vfqec ai init`.
+  Output is stripped of control and bidirectional characters and known secret
+  formats, and is labelled as untrusted data for the model.
+- A model cannot change the system. With a `propose` token it can only queue a
+  proposal; `vfqec ai approve` runs at a terminal, re-checks that the target is the
+  same file and not a symlink, and patches are never applied automatically.
+- HTTP requires a bearer token (only its SHA-256 is stored), binds to loopback,
+  validates Host and Origin, caps request size, and refuses non-loopback interfaces
+  without `--allow-remote` and TLS. The older `vfqec.api` app remains unauthenticated.
+- State lives in `~/.vfqec-ai` (or `VFQEC_AI_HOME`) with mode 700. Every tool call is
+  written to a hash-chained audit log; seal it with a VFQEC signing key to make later
+  edits detectable. Network lookups (OSV advisories, webhooks) are off until enabled,
+  webhooks must use HTTPS except on loopback and are signed when
+  `VFQEC_AI_WEBHOOK_SECRET` is set.
+- `vfqec ai ask` sends a summary to the provider in `LLM_PROVIDER`; it includes file
+  paths only with `--include-paths`. Use a local model for sensitive machines.
+
 ## Automated checks
 
 - GitHub secret scanning and push protection guard supported credential types.

@@ -8,6 +8,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 from vfqec.agents.orchestrator import PlannerAgent
+from vfqec.ai import cli as ai_cli
 from vfqec.config import Config, preset
 from vfqec.experiment import run_experiment
 from vfqec.ledger.store import Ledger
@@ -72,9 +73,12 @@ def main() -> None:
     hardware = commands.add_parser("hardware-template")
     hardware.add_argument("--output", type=Path, default=Path("results/hardware-template.qasm"))
     pqc_cli.add_parser(commands)
+    ai_cli.add_parser(commands)
     args = parser.parse_args()
     if args.command == "pqc":
         pqc_cli.run(args)
+    elif args.command == "ai":
+        ai_cli.run(args)
     elif args.command == "run":
         values = json.loads(args.config.read_text()) if args.config else {}
         for name in (

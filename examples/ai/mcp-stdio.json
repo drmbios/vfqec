@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "vfqec": {
+      "command": "vfqec-ai",
+      "args": ["mcp", "--read-only"]
+    }
+  }
+}

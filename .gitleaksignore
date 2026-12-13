@@ -1,0 +1,6 @@
+# Known-answer test digests (SHA3-256 of public test keys from fixed seeds), not secrets.
+# They were labelled "keygen" in this first commit, which matched generic-api-key.
+13d303b49d424b180920e3ce4663e75d49cfc892:src/vfqec/ai/checks.py:generic-api-key:26
+13d303b49d424b180920e3ce4663e75d49cfc892:src/vfqec/ai/checks.py:generic-api-key:27
+13d303b49d424b180920e3ce4663e75d49cfc892:src/vfqec/ai/checks.py:generic-api-key:28
+13d303b49d424b180920e3ce4663e75d49cfc892:src/vfqec/ai/checks.py:generic-api-key:29

@@ -9,6 +9,42 @@ This is a phenomenological simulation, not a claim of a new fault-tolerant thres
 hardware performance. It includes real numerical results, an API/worker/dashboard stack,
 and explicit execution provenance. No API key is needed for local experiments.
 
+## December 2026: AI assistants can watch and help fix an install (A1)
+
+`vfqec ai` lets a local or cloud model monitor a VFQEC install on a workstation or lab
+machine, tell people when something changes, and propose fixes that a person approves.
+It speaks the Model Context Protocol (MCP) over stdio, or over HTTP with a token, and
+the same tools are also a small REST API. It adds no dependencies.
+
+```bash
+vfqec ai init --root lab=~/vfqec-lab      # name the folders it may look at
+vfqec ai check                            # self-test, deps, keys, crypto inventory
+vfqec ai client-config                    # MCP config for Claude, IDEs and other clients
+vfqec ai watch --interval 3600            # re-check and notify only on changes
+```
+
+- **Tools for models:** status, a full check run, known-answer self-tests (ML-KEM,
+  ML-DSA, X-Wing, SHA3), crypto inventory, key-file permissions, pinned-dependency
+  drift with optional OSV advisories, and integrity against a signed manifest.
+- **Read-only by default.** A model can at most queue a proposal (`vfqec_propose_fix`,
+  only with a `propose` token). Nothing changes until a person runs
+  `vfqec ai approve ID` at the terminal; patches are never applied for you.
+- **Private keys and plaintext never reach a model.** Key checks report type, path and
+  mode only; scan results drop source text; paths are shown as `label/relative/path`;
+  file names are stripped of terminal escapes and secrets are redacted. Every result is
+  marked as untrusted data, because a scanned file can try to instruct the model.
+- **Hidden gems:** a post-quantum signed manifest of the installed package
+  (`vfqec ai manifest create --key`), a hash-chained audit log of every tool call that
+  can be sealed with an ML-DSA or SLH-DSA key (`vfqec ai audit --seal`), and webhooks
+  signed with HMAC-SHA256.
+- **HTTP** (`vfqec ai token`, then `vfqec ai serve`) listens on loopback, checks Host
+  and Origin against DNS rebinding, and refuses other interfaces unless you pass
+  `--allow-remote` with TLS. `vfqec ai ask` sends a summary (no paths unless you add
+  `--include-paths`) to the model set in `LLM_PROVIDER`.
+
+Client setup, the tool list and the approval flow are in
+[`examples/ai/README.md`](examples/ai/README.md).
+
 ## December 2026: post-quantum families beyond Kyber (Q2)
 
 `vfqec.pqc` now stands on more than one mathematical family, so a weakness in one
