@@ -9,6 +9,59 @@ This is a phenomenological simulation, not a claim of a new fault-tolerant thres
 hardware performance. It includes real numerical results, an API/worker/dashboard stack,
 and explicit execution provenance. No API key is needed for local experiments.
 
+## December 2026: post-quantum encryption with ML-KEM (Kyber)
+
+`vfqec.pqc` adds post-quantum public-key encryption built only from standard,
+reviewed parts:
+
+- **ML-KEM** (FIPS 203, the standardized Kyber), levels 768 (default) and 1024, via
+  OpenSSL in `cryptography`.
+- **HKDF-SHA256** turns each fresh ML-KEM shared secret into a one-time key and nonce,
+  bound to the envelope header, the recipient's public key and the KEM ciphertext.
+- **AES-256-GCM** (default) or **ChaCha20-Poly1305** encrypts and authenticates.
+
+This is a KEM/DEM design in the style of HPKE base mode. No new cipher is invented and
+ML-KEM's parameters are the standard ones.
+
+```bash
+vfqec pqc keygen alice                      # alice.pub, alice.key (mode 600)
+vfqec pqc encrypt --to alice.pub notes.txt notes.vfqk
+vfqec pqc decrypt --key alice.key notes.vfqk notes.txt
+vfqec pqc selftest                          # OpenSSL vs reference, tamper checks
+```
+
+```python
+from vfqec.pqc import hybrid
+key = hybrid.PrivateKey.generate("ML-KEM-768")
+envelope = hybrid.encrypt(key.public_key(), b"hello", aad=b"context")
+assert hybrid.decrypt(key, envelope, aad=b"context") == b"hello"
+```
+
+An envelope adds 1110 bytes at level 768 (1590 at 1024). Changing any byte, the
+context string or the key makes decryption fail with one generic error.
+
+`vfqec.pqc.mlkem` is a separate, readable ML-KEM written line by line from FIPS 203
+(all three levels, including 512). It passes all 255 NIST ACVP known-answer vectors
+and interoperates with OpenSSL in both directions. It is **not constant-time**, so it
+is for study and instrumentation only; real encryption always uses OpenSSL.
+
+### Q1: decryption failure as error correction
+
+ML-KEM decrypts by rounding a noisy coefficient, which fails when the noise passes q/4.
+Q1 computes that noise distribution exactly under the standard independence model,
+measures it on 512,000 coefficients per parameter set, and checks the model on toy,
+insecure variations with larger noise where failures are countable.
+
+| Parameter set | Noise std (model / measured) | Message failure |
+|---|---|---|
+| ML-KEM-768 | 76.5 / 76.5 | model 2^-165.1 (FIPS 203: 2^-164.8); 0 errors measured |
+| ML-KEM-1024 | 57.8 / 57.8 | model 2^-175.1 (FIPS 203: 2^-174.8); 0 errors measured |
+| Toy η=12 (insecure) | 251.3 / 251.5 | model 0.211, measured 0.196 [0.179, 0.213] |
+| Toy η=16 (insecure) | 328.0 / 327.4 | model 0.944, measured 0.939 [0.927, 0.948] |
+
+[Q1 study, figure and timings](benchmarks/Q1-mlkem/README.md) ·
+[NIST vector provenance](tests/data/acvp/README.md)
+
 ## December 2026: real-time tracking and learned spacetime decoding (S1)
 
 Two additions let the memory correct itself while it runs, still from syndromes only:

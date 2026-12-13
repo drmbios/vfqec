@@ -23,6 +23,15 @@ Postgres password for shared installations. Configure provider credentials in
 an ignored `.env` or environment variables; never commit them or store them in
 Actions variables. Revoke and replace a credential if it becomes exposed.
 
+## Post-quantum encryption scope
+
+`vfqec.pqc.hybrid` uses OpenSSL (through `cryptography`) for ML-KEM, HKDF, AES-GCM
+and ChaCha20-Poly1305. `vfqec.pqc.mlkem` is a readable reference that is not
+constant-time and must not protect real secrets; the Q1 toy parameter sets are
+insecure by design. Python cannot reliably erase key material from memory, and key
+files are stored unencrypted with mode 600, so protect the machine that holds them.
+The envelope format has not had an independent audit.
+
 ## Automated checks
 
 - GitHub secret scanning and push protection guard supported credential types.
