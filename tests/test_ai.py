@@ -291,7 +291,9 @@ def test_proposal_rules(lab):
         fixes.propose(settings, "patch", "lab", "x", escape)
     good = "--- a/src/legacy.py\n+++ b/src/legacy.py\n@@ -1 +1 @@\n-old\n+new\x1b[2J\n"
     p = fixes.propose(settings, "patch", "lab", "migrate", good)
-    assert "\x1b" not in fixes.patch_text(p["id"])
+    # Stored byte for byte; only the displayed copy is cleaned.
+    assert "\x1b" in fixes.patch_text(p["id"])
+    assert "\x1b" not in clean_block(fixes.patch_text(p["id"]))
     approved = fixes.approve(settings, p["id"])
     assert approved["status"] == "approved" and "git -C" in approved["next_step"]
     assert (root / "src" / "legacy.py").read_text() == "key = RSA_generate_key(2048)\n"
@@ -624,3 +626,43 @@ def test_triage_context_sends_no_paths_by_default(lab):
     report = checks.run_all(settings, include_self_test=False)
     assert "lab/" not in json.dumps(triage_context(report, False))
     assert "lab/" in json.dumps(triage_context(report, True))
+
+
+def test_patch_is_stored_byte_for_byte_and_command_is_quoted(lab):
+    settings, root = lab
+    odd = root / "src" / "x; touch pwned"
+    odd.mkdir()
+    (odd / "Makefile").write_text("all:\r\n\techo old\r\n")
+    patch = (
+        "--- a/Makefile\r\n+++ b/Makefile\r\n@@ -1,2 +1,2 @@\r\n all:\r\n"
+        "-\techo old\r\n+\techo new\r\n"
+    )
+    p = fixes.propose(settings, "patch", "lab/src/x; touch pwned", "tabs", patch)
+    assert fixes.patch_text(p["id"]) == patch
+    step = fixes.approve(settings, p["id"])["next_step"]
+    assert "'" + str(odd) + "'" in step  # shell-quoted
+
+
+def test_patch_headers_are_all_validated(lab):
+    settings, _ = lab
+    rename = (
+        "diff --git a/src/legacy.py b/../../outside.py\n"
+        "rename from src/legacy.py\nrename to ../../outside.py\n"
+    )
+    with pytest.raises(state.AccessError):
+        fixes.propose(settings, "patch", "lab", "x", rename)
+    for header in ('--- "a/src/a b"\n+++ "b/src/a b"\n', "diff --git a/src/a b b/src/a b\n"):
+        with pytest.raises(fixes.ProposalError):
+            fixes.propose(settings, "patch", "lab", "x", header + "@@ -1 +1 @@\n-a\n+b\n")
+
+
+def test_scan_skips_fifos_and_suppressed_lines(tmp_path):
+    from vfqec.pqc import inventory
+
+    if not hasattr(os, "mkfifo"):
+        pytest.skip("no FIFOs on this platform")
+    os.mkfifo(tmp_path / "trap.py")
+    (tmp_path / "a.py").write_text("h = hashlib.md5(x)\nok = hashlib.md5(y)  # vfqec: crypto-ok\n")
+    findings = inventory.scan(tmp_path)  # would block forever reading the FIFO
+    flagged = [(f.path, f.line) for f in findings if f.primitive == "MD5"]  # vfqec: crypto-ok
+    assert flagged == [("a.py", 1)]

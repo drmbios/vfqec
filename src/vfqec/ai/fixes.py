@@ -13,11 +13,12 @@ import json
 import os
 import re
 import secrets
+import shlex
 import stat
 from pathlib import Path
 
 from vfqec.ai import audit, checks, state
-from vfqec.ai.safety import clean, clean_block
+from vfqec.ai.safety import clean
 
 KINDS = {
     "restrict_key_permissions": "make a private key file readable only by its owner (mode 600)",
@@ -27,7 +28,11 @@ KINDS = {
 MAX_PENDING = 50
 MAX_PATCH = 64 * 1024
 _ID = re.compile(r"^[0-9a-f]{12}$")
-_DIFF_PATH = re.compile(r"^(?:---|\+\+\+) (?:[ab]/)?(\S+)", re.M)
+# Every header line through which git apply learns a path it will touch.
+_DIFF_PATH = re.compile(r"^(?:---|\+\+\+) (.+?)(?:\t.*)?$", re.M)
+_GIT_HEADER = re.compile(r"^diff --git (.*)$", re.M)
+_GIT_PAIR = re.compile(r"^a/(\S+) b/(\S+)$")
+_RENAME = re.compile(r"^(?:rename|copy) (?:from|to) (.+)$", re.M)
 
 
 class ProposalError(ValueError):
@@ -64,7 +69,7 @@ def get(proposal_id: str) -> dict:
 
 def patch_text(proposal_id: str) -> str:
     get(proposal_id)
-    return (_dir() / f"{proposal_id}.patch").read_text()
+    return (_dir() / f"{proposal_id}.patch").read_text(newline="")
 
 
 def _key_target(settings, target: str):
@@ -107,7 +112,7 @@ def propose(
         label, root, base = settings.resolve(target)
         if not base.is_dir():
             raise ProposalError("a patch's target is a directory inside a root")
-        files = sorted({m for m in _DIFF_PATH.findall(patch) if m != "/dev/null"})
+        files = sorted(_patch_paths(patch))
         if not files:
             raise ProposalError("the patch names no files")
         for name in files:
@@ -117,7 +122,8 @@ def propose(
             "change": f"patch touching {len(files)} file(s): "
             + ", ".join(clean(f, 80) for f in files[:10]),
         }
-        state.write_private(_dir() / f"{proposal['id']}.patch", clean_block(patch).encode())
+        # Stored byte for byte; clean_block is only for display ('vfqec ai show').
+        state.write_private(_dir() / f"{proposal['id']}.patch", patch.encode())
     else:
         if target:
             label, root, path = settings.resolve(target)
@@ -134,6 +140,25 @@ def propose(
         source=proposal["source"],
     )
     return proposal
+
+
+def _patch_paths(patch: str) -> set[str]:
+    """Every path a patch names; refuses headers this parser cannot read reliably."""
+    names = [m.rstrip("\r") for m in _DIFF_PATH.findall(patch)]
+    names += [m.rstrip("\r") for m in _RENAME.findall(patch)]
+    for header in _GIT_HEADER.findall(patch):
+        pair = _GIT_PAIR.match(header.rstrip("\r"))
+        if pair is None:
+            raise ProposalError("unsupported diff --git header (quoted or spaced paths)")
+        names += ["a/" + pair.group(1), "b/" + pair.group(2)]
+    out = set()
+    for name in names:
+        if name.startswith('"'):
+            raise ProposalError("quoted paths in patches are not supported")
+        if name == "/dev/null":
+            continue
+        out.add(name[2:] if name[:2] in ("a/", "b/") else name)
+    return out
 
 
 def _identity(st) -> dict:
@@ -164,19 +189,23 @@ def approve(settings, proposal_id: str) -> dict:
             fst = os.fstat(fd)
             if _identity(fst) != pre:
                 raise ProposalError("the file changed during approval; not changing it")
-            if hasattr(os, "fchmod"):
-                os.fchmod(fd, 0o600)
-            else:  # pragma: no cover - Windows has no POSIX modes
-                os.chmod(path, 0o600)
+            try:
+                if hasattr(os, "fchmod"):
+                    os.fchmod(fd, 0o600)
+                else:  # pragma: no cover - Windows has no POSIX modes
+                    os.chmod(path, 0o600)
+            except PermissionError:
+                raise ProposalError(
+                    "the file belongs to another user; ask its owner or an administrator"
+                ) from None
         finally:
             os.close(fd)
         p["status"], outcome["applied"] = "applied", "mode set to 600"
     elif p["kind"] == "patch":
         _, root, base = settings.resolve(p["target"])
         p["status"] = "approved"
-        outcome["next_step"] = (
-            f"review, then run: git -C {base} apply {_dir() / (p['id'] + '.patch')}"
-        )
+        command = shlex.join(["git", "-C", str(base), "apply", str(_dir() / (p["id"] + ".patch"))])
+        outcome["next_step"] = f"review, then run: {command}"
     else:
         p["status"] = "acknowledged"
     p["decided"] = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
