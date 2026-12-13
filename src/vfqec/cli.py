@@ -11,6 +11,7 @@ from vfqec.agents.orchestrator import PlannerAgent
 from vfqec.config import Config, preset
 from vfqec.experiment import run_experiment
 from vfqec.ledger.store import Ledger
+from vfqec.pqc import cli as pqc_cli
 from vfqec.report.analysis import analyze_sweep
 from vfqec.report.generate import generate_report, sweep_figure
 
@@ -70,8 +71,11 @@ def main() -> None:
     commands.add_parser("ledger")
     hardware = commands.add_parser("hardware-template")
     hardware.add_argument("--output", type=Path, default=Path("results/hardware-template.qasm"))
+    pqc_cli.add_parser(commands)
     args = parser.parse_args()
-    if args.command == "run":
+    if args.command == "pqc":
+        pqc_cli.run(args)
+    elif args.command == "run":
         values = json.loads(args.config.read_text()) if args.config else {}
         for name in (
             "backend",
