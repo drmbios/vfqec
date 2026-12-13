@@ -27,7 +27,7 @@ def lab(tmp_path, monkeypatch):
     (root / "src").mkdir()
     key = root / "keys" / "alice.key"
     key.write_bytes(FAKE_KEY)
-    os.chmod(key, 0o644)
+    os.chmod(key, 0o640)
     (root / "src" / "legacy.py").write_text("key = RSA_generate_key(2048)\n")
     settings = state.Settings()
     settings.add_root("lab", root)
@@ -142,7 +142,7 @@ def test_key_check_flags_loose_permissions(lab):
     result = checks.keys(settings)
     assert result["status"] == "warn"
     (problem,) = result["details"]["problems"]
-    assert problem["path"] == "lab/keys/alice.key" and problem["mode"] == "0o644"
+    assert problem["path"] == "lab/keys/alice.key" and problem["mode"] == "0o640"
     os.chmod(root / "keys" / "alice.key", 0o600)
     assert checks.keys(settings)["status"] == "ok"
 
@@ -217,7 +217,7 @@ def test_permission_fix_needs_approval_then_applies(lab):
     settings, root = lab
     key = root / "keys" / "alice.key"
     p = fixes.propose(settings, "restrict_key_permissions", "lab/keys/alice.key", "too open")
-    assert stat.S_IMODE(key.stat().st_mode) == 0o644  # nothing changed yet
+    assert stat.S_IMODE(key.stat().st_mode) == 0o640  # nothing changed yet
     done = fixes.approve(settings, p["id"])
     assert done["status"] == "applied" and stat.S_IMODE(key.stat().st_mode) == 0o600
     with pytest.raises(fixes.ProposalError):
@@ -231,7 +231,7 @@ def test_permission_fix_refuses_a_swapped_file(lab, tmp_path):
     p = fixes.propose(settings, "restrict_key_permissions", "lab/keys/alice.key", "x")
     swap = root / "keys" / "swap.tmp"
     swap.write_bytes(FAKE_KEY)
-    os.chmod(swap, 0o644)
+    os.chmod(swap, 0o640)
     os.replace(swap, key)
     with pytest.raises(fixes.ProposalError, match="replaced"):
         fixes.approve(settings, p["id"])

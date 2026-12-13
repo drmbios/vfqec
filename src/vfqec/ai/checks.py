@@ -23,10 +23,10 @@ STATUS_ORDER = {"skipped": 0, "ok": 1, "warn": 2, "fail": 3}
 # produced by OpenSSL and match the readable reference, which passes NIST's ACVP vectors.
 KAT = {
     "SHA3-256(abc)": "3a985da74fe225b2045c172d6bd390bd855f086e3e9d525b46bfe24511431532",
-    "ML-KEM-768 keygen": "a24e16d8f8f9383a95b77050f4d9fd2f5733eec1d63ef3c23ebf9918173669a7",
-    "ML-KEM-1024 keygen": "61349e5c131a7e116a0463861d7d18663c5627c38c7147ddaadfd48acd7a4535",
-    "ML-DSA-65 keygen": "1800725067e388d837d911fe4f66101cc1961b1bb755030dc574272cfb00013f",
-    "X-Wing keygen": "02ed14d55121ca47e2aa279a7fdba9867f7d9bbc3c5ab4f004f94354565c8158",
+    "ML-KEM-768 from seed": "a24e16d8f8f9383a95b77050f4d9fd2f5733eec1d63ef3c23ebf9918173669a7",
+    "ML-KEM-1024 from seed": "61349e5c131a7e116a0463861d7d18663c5627c38c7147ddaadfd48acd7a4535",
+    "ML-DSA-65 from seed": "1800725067e388d837d911fe4f66101cc1961b1bb755030dc574272cfb00013f",
+    "X-Wing from seed": "02ed14d55121ca47e2aa279a7fdba9867f7d9bbc3c5ab4f004f94354565c8158",
 }
 
 
@@ -82,16 +82,16 @@ def known_answers() -> dict[str, bool]:
     seed64, seed32 = bytes(range(64)), bytes(range(32))
     produced = {
         "SHA3-256(abc)": b"abc",
-        "ML-KEM-768 keygen": mlkem.MLKEM768PrivateKey.from_seed_bytes(seed64)
+        "ML-KEM-768 from seed": mlkem.MLKEM768PrivateKey.from_seed_bytes(seed64)
         .public_key()
         .public_bytes_raw(),
-        "ML-KEM-1024 keygen": mlkem.MLKEM1024PrivateKey.from_seed_bytes(seed64)
+        "ML-KEM-1024 from seed": mlkem.MLKEM1024PrivateKey.from_seed_bytes(seed64)
         .public_key()
         .public_bytes_raw(),
-        "ML-DSA-65 keygen": mldsa.MLDSA65PrivateKey.from_seed_bytes(seed32)
+        "ML-DSA-65 from seed": mldsa.MLDSA65PrivateKey.from_seed_bytes(seed32)
         .public_key()
         .public_bytes_raw(),
-        "X-Wing keygen": kem.KEMS["X-Wing"].public_key(seed32),
+        "X-Wing from seed": kem.KEMS["X-Wing"].public_key(seed32),
     }
     return {k: hashlib.sha3_256(v).hexdigest() == KAT[k] for k, v in produced.items()}
 
