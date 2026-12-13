@@ -17,17 +17,48 @@ from vfqec.pqc import sign
 
 POSIX = os.name == "posix"
 FAKE_KEY = b"VFQKS\x01\x01" + bytes(64)  # VFQEC private-key magic; no real secret
+LOOSE_MODE = 0o644  # what a key file left readable by other users looks like
+
+
+class _LooseStat:
+    """A real lstat result that reports LOOSE_MODE. Tests fake a key file left open to
+    other users this way instead of really loosening one, which code scanning (rightly)
+    flags even in tests."""
+
+    def __init__(self, st):
+        self._st = st
+        self.st_mode = stat.S_IFREG | LOOSE_MODE
+
+    def __getattr__(self, name):
+        return getattr(self._st, name)
 
 
 @pytest.fixture
-def lab(tmp_path, monkeypatch):
+def loose(monkeypatch):
+    """Paths (by real path) whose lstat reports LOOSE_MODE; discard one to stop faking."""
+    paths: set[str] = set()
+    real_lstat = Path.lstat
+
+    def lstat(self, *args, **kwargs):
+        st = real_lstat(self, *args, **kwargs)
+        if stat.S_ISREG(st.st_mode) and os.path.realpath(self) in paths:
+            return _LooseStat(st)
+        return st
+
+    monkeypatch.setattr(Path, "lstat", lstat)
+    return paths
+
+
+@pytest.fixture
+def lab(tmp_path, monkeypatch, loose):
     monkeypatch.setenv(state.HOME_ENV, str(tmp_path / "home"))
     root = tmp_path / "lab"
     (root / "keys").mkdir(parents=True)
     (root / "src").mkdir()
     key = root / "keys" / "alice.key"
     key.write_bytes(FAKE_KEY)
-    os.chmod(key, 0o640)
+    os.chmod(key, 0o600)
+    loose.add(os.path.realpath(key))
     (root / "src" / "legacy.py").write_text("key = RSA_generate_key(2048)\n")
     settings = state.Settings()
     settings.add_root("lab", root)
@@ -137,13 +168,13 @@ def test_environment_reports_post_quantum_support():
 
 
 @pytest.mark.skipif(not POSIX, reason="POSIX modes")
-def test_key_check_flags_loose_permissions(lab):
+def test_key_check_flags_loose_permissions(lab, loose):
     settings, root = lab
     result = checks.keys(settings)
     assert result["status"] == "warn"
     (problem,) = result["details"]["problems"]
-    assert problem["path"] == "lab/keys/alice.key" and problem["mode"] == "0o640"
-    os.chmod(root / "keys" / "alice.key", 0o600)
+    assert problem["path"] == "lab/keys/alice.key" and problem["mode"] == oct(LOOSE_MODE)
+    loose.clear()  # the file's real mode is 600
     assert checks.keys(settings)["status"] == "ok"
 
 
@@ -213,26 +244,34 @@ def test_manifest_absent_is_skipped(lab):
 
 
 @pytest.mark.skipif(not POSIX, reason="POSIX modes")
-def test_permission_fix_needs_approval_then_applies(lab):
+def test_permission_fix_needs_approval_then_applies(lab, loose, monkeypatch):
     settings, root = lab
     key = root / "keys" / "alice.key"
+    calls = []
+    real_fchmod = os.fchmod
+
+    def fchmod(fd, mode):
+        calls.append((os.fstat(fd).st_ino, mode))
+        real_fchmod(fd, mode)
+
+    monkeypatch.setattr(os, "fchmod", fchmod)
     p = fixes.propose(settings, "restrict_key_permissions", "lab/keys/alice.key", "too open")
-    assert stat.S_IMODE(key.stat().st_mode) == 0o640  # nothing changed yet
+    assert p["change"] == f"chmod 600 (now {oct(LOOSE_MODE)})" and calls == []  # not yet
     done = fixes.approve(settings, p["id"])
-    assert done["status"] == "applied" and stat.S_IMODE(key.stat().st_mode) == 0o600
+    assert done["status"] == "applied" and calls == [(key.stat().st_ino, 0o600)]
+    assert stat.S_IMODE(key.stat().st_mode) == 0o600
     with pytest.raises(fixes.ProposalError):
         fixes.approve(settings, p["id"])
 
 
 @pytest.mark.skipif(not POSIX, reason="POSIX modes")
-def test_permission_fix_refuses_a_swapped_file(lab, tmp_path):
+def test_permission_fix_refuses_a_swapped_file(lab, loose, tmp_path):
     settings, root = lab
     key = root / "keys" / "alice.key"
     p = fixes.propose(settings, "restrict_key_permissions", "lab/keys/alice.key", "x")
     swap = root / "keys" / "swap.tmp"
     swap.write_bytes(FAKE_KEY)
-    os.chmod(swap, 0o640)
-    os.replace(swap, key)
+    os.replace(swap, key)  # a different file now sits at the proposed path
     with pytest.raises(fixes.ProposalError, match="replaced"):
         fixes.approve(settings, p["id"])
     key.unlink()
