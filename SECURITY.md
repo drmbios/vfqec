@@ -23,6 +23,16 @@ Postgres password for shared installations. Configure provider credentials in
 an ignored `.env` or environment variables; never commit them or store them in
 Actions variables. Revoke and replace a credential if it becomes exposed.
 
+## Known dependency advisories
+
+- **Pillow GHSA-rr9w-vmjp-9cg9 / CVE-2026-137940** (medium, all versions up to 13.0.0):
+  ImageMath integer divide or modulo of `INT32_MIN` by `-1` crashes the process. No
+  fixed Pillow release exists yet; the upstream fix is merged but unreleased. VFQEC
+  pins Pillow only for its plotting and dashboard dependencies and never calls
+  `ImageMath`; `tests/test_dependency_exposure.py` fails if any VFQEC module starts to.
+  The dependency audit ignores this one advisory until a fixed Pillow is released, at
+  which point the pin is bumped and the ignore removed.
+
 ## Post-quantum encryption scope
 
 `vfqec.pqc.hybrid` uses OpenSSL (through `cryptography`) for ML-KEM, HKDF, AES-GCM
