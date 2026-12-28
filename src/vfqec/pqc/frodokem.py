@@ -11,7 +11,9 @@ It is checked against the official known-answer tests in ``tests/test_pqc_famili
 Only the SHAKE variants are implemented: the AES variants exist for hardware AES
 acceleration, which pure Python cannot use, and they offer the same security levels.
 
-It is **not** constant-time and Python cannot erase secrets from memory. VFQEC only uses
+It is **not** constant-time and Python cannot erase secrets from memory, though the
+Fujisaki-Okamoto ciphertext check and the implicit-rejection select in :func:`decaps`
+go through :mod:`vfqec.pqc.ct` (no early exit, no data-dependent branch). VFQEC only uses
 it inside :mod:`vfqec.pqc.kem`'s ``ML-KEM-1024+FrodoKEM-976`` combination, where the
 OpenSSL ML-KEM-1024 secret is always mixed in, so a leak in this code can at worst fall
 back to ML-KEM-1024's security.
@@ -24,6 +26,8 @@ import os
 from dataclasses import dataclass, field
 
 import numpy as np
+
+from vfqec.pqc import ct as _ct
 
 NBAR = 8
 MBAR = 8
@@ -221,6 +225,8 @@ def decaps(p: FrodoParams, sk: bytes, ct: bytes) -> bytes:
     seeds = _shake(p, pkh + mu + salt, p.len_seed_se + p.sec_bytes)
     seed_se, k = seeds[: p.len_seed_se], seeds[p.len_seed_se :]
     b2, c_check = _encrypt_core(p, pk[:LEN_SEED_A], pk[LEN_SEED_A:], mu, seed_se)
-    # Python cannot promise a constant-time comparison here; see the module docstring.
-    same = bool(np.array_equal(b1, b2) and np.array_equal(c, c_check))
-    return _shake(p, c1 + c2 + salt + (k if same else s), p.ss_bytes)
+    # Compare the re-encryption with the received ciphertext as packed bytes (pack is
+    # the exact inverse of unpack here) without early exit, then select k or s without
+    # a branch. CPython still gives no timing guarantee; see the module docstring.
+    same = _ct.bytes_eq(pack(p, b2) + pack(p, c_check), c1 + c2)
+    return _shake(p, c1 + c2 + salt + _ct.select(same, k, s), p.ss_bytes)

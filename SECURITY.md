@@ -32,6 +32,17 @@ insecure by design. Python cannot reliably erase key material from memory, and k
 files are stored unencrypted with mode 600, so protect the machine that holds them.
 The envelope format has not had an independent audit.
 
+Every ML-KEM decapsulation that protects data (ML-KEM-768, ML-KEM-1024, and the ML-KEM
+halves of X-Wing and ML-KEM-1024+FrodoKEM-976) runs in OpenSSL, which performs the
+Fujisaki-Okamoto ciphertext comparison and the implicit rejection in its own
+constant-time code. The Python references (`vfqec.pqc.mlkem` and `vfqec.pqc.frodokem`)
+do the same check through `vfqec.pqc.ct`, which compares with `hmac.compare_digest` and
+selects the real or rejection key without a data-dependent branch. That removes the
+plainest timing leak, but CPython gives no constant-time guarantee, so the references
+remain study-only (FrodoKEM's place in the combined suite is covered below).
+`tests/test_pqc_ct.py` checks that a modified ciphertext always yields the FIPS 203 or
+FrodoKEM rejection key, and that OpenSSL and the reference agree on it.
+
 The post-quantum families follow the same rule. ML-KEM, ML-DSA, X25519, Ed25519 and
 the AEADs always come from OpenSSL. `vfqec.pqc.frodokem`, `vfqec.pqc.slhdsa` and
 `vfqec.pqc.lms` are readable references checked against official vectors; they are

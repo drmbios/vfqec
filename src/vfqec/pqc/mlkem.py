@@ -6,6 +6,9 @@ vectors and against the OpenSSL implementation shipped with ``cryptography``.
 
 It is **not** constant-time and Python cannot erase secrets from memory, so it must
 not protect real data. Use :mod:`vfqec.pqc.hybrid`, which runs on OpenSSL, for that.
+Decapsulation still avoids the plainest leak: the Fujisaki-Okamoto ciphertext check and
+the choice between the real and the implicit-rejection key go through
+:mod:`vfqec.pqc.ct`, with no early exit and no data-dependent branch.
 """
 
 from __future__ import annotations
@@ -13,6 +16,8 @@ from __future__ import annotations
 import hashlib
 import os
 from dataclasses import dataclass
+
+from vfqec.pqc import ct as _ct
 
 N = 256
 Q = 3329
@@ -314,8 +319,10 @@ def decaps_internal(p: ParameterSet, dk: bytes, c: bytes) -> bytes:
     m = kpke_decrypt(p, dk_pke, c)
     key, r = G(m + h)
     rejection_key = J(z + c)
-    # Not constant-time: this reference module is for study, not for real secrets.
-    return key if kpke_encrypt(p, ek, m, r) == c else rejection_key
+    # Compare and select without early exit or branch (see vfqec.pqc.ct). CPython still
+    # gives no timing guarantee, so this reference stays study-only.
+    same = _ct.bytes_eq(kpke_encrypt(p, ek, m, r), c)
+    return _ct.select(same, key, rejection_key)
 
 
 def check_encapsulation_key(p: ParameterSet, ek: bytes) -> bool:
@@ -333,7 +340,7 @@ def check_decapsulation_key(p: ParameterSet, dk: bytes) -> bool:
     if len(dk) != p.dk_bytes:
         return False
     k = p.k
-    return H(dk[384 * k : 768 * k + 32]) == dk[768 * k + 32 : 768 * k + 64]
+    return _ct.bytes_eq(H(dk[384 * k : 768 * k + 32]), dk[768 * k + 32 : 768 * k + 64])
 
 
 def keygen(p: ParameterSet = ML_KEM_768, seed: bytes | None = None) -> tuple[bytes, bytes]:

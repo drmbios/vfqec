@@ -125,8 +125,10 @@ context string or the key makes decryption fail with one generic error.
 
 `vfqec.pqc.mlkem` is a separate, readable ML-KEM written line by line from FIPS 203
 (all three levels, including 512). It passes all 255 NIST ACVP known-answer vectors
-and interoperates with OpenSSL in both directions. It is **not constant-time**, so it
-is for study and instrumentation only; real encryption always uses OpenSSL.
+and interoperates with OpenSSL in both directions. Its ciphertext check and implicit
+rejection avoid early exits and secret-dependent branches, but Python is **not
+constant-time**, so it is for study and instrumentation only; real encryption always
+uses OpenSSL.
 
 ### Q1: decryption failure as error correction
 
