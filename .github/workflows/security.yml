@@ -20,7 +20,13 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install pip-audit==2.10.1 bandit==1.9.4
       - name: Audit every locked dependency, including build tools
-        run: pip-audit -r requirements.lock --no-deps --disable-pip
+        # GHSA-rr9w-vmjp-9cg9 (Pillow <= 13.0.0, ImageMath INT32_MIN / -1 crash) has no
+        # released fix yet. VFQEC never calls ImageMath (tests/test_dependency_exposure.py
+        # enforces this), so the crash is unreachable from its code. Remove this ignore
+        # and bump pillow as soon as a fixed release exists; see SECURITY.md.
+        run: >-
+          pip-audit -r requirements.lock --no-deps --disable-pip
+          --ignore-vuln GHSA-rr9w-vmjp-9cg9
       - name: Check Python for security defects
         run: bandit -r src scripts -ll
   secret-history:
